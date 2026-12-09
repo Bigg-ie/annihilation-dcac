@@ -14,6 +14,9 @@ class CfgFunctions {
             class newAltisFront {};
             class scheduleMove {};
             class advanceCampaign {};
+            class startWarMasters {};
+            class reviewSide {};
+            class tickFront {};
         };
     };
 };
