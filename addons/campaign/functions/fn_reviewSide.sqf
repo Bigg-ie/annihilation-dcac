@@ -10,6 +10,9 @@ private _atTown = (_formation get "location") == "town";
 private _depotId = _side + "_depot";
 private _depot = _locations get _depotId;
 private _supply = _depot get "supply";
+private _support = (_state getOrDefault ["theaterSupport", createHashMap]) getOrDefault [_side, createHashMap];
+private _protected = _support getOrDefault ["protectedStock", 0];
+private _spendable = (_supply - _protected) max 0;
 private _personnel = _formation get "personnel";
 private _reports = (_state get "reports") get _side;
 if (_atTown) then {
@@ -28,17 +31,20 @@ if (_supply < 40 || {_personnel < 16} || {_personnel < _opposition}) then {
     if (_atTown) then {_action = "withdraw"; _destination = _depotId};
 } else {
     if (!_atTown) then {
-        if (_observed < 0 || {_clock - _observed > 120}) then {
-            _reason = "no current Gravia report";
-        } else {
-            if (_owner != _side || {_opposition > 0}) then {
+        switch (true) do {
+            case (_spendable < 40): {
+                _reason = format ["depot stock protected for %1", _support get "protectedFor"];
+            };
+            case (_observed < 0 || {_clock - _observed > 120}): {
+                _reason = "no current Gravia report";
+            };
+            case (_owner != _side || {_opposition > 0}): {
                 _action = if (_owner == _side) then {"reinforce"} else {"initiate"};
                 _reason = if (_owner == _side) then {"pressure reported at friendly town"} else {"reported hostile town within reserve strength"};
                 _destination = "town";
                 _cost = 40;
-            } else {
-                _reason = "friendly town reported clear";
             };
+            default {_reason = "friendly town reported clear"};
         };
     };
 };
@@ -56,7 +62,8 @@ if (_orderId != "" || {_assessment isNotEqualTo (_formation getOrDefault ["lastA
     private _decision = createHashMapFromArray [
         ["clock", _clock], ["side", _side], ["formation", _id], ["action", _action],
         ["report", +_report], ["supply", _supply], ["personnel", _personnel],
-        ["cost", _cost], ["reason", _reason], ["order", _orderId]
+        ["cost", _cost], ["reason", _reason], ["order", _orderId],
+        ["policy", _support getOrDefault ["policy", "neutral"]], ["spendable", _spendable], ["protectedStock", _protected]
     ];
     (_state get "decisions") pushBack _decision;
     _formation set ["lastAssessment", _assessment];

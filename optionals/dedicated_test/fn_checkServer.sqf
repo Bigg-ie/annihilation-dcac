@@ -12,6 +12,16 @@ if (!isDedicated) exitWith {};
         if (isNil "_result" || {_result isNotEqualTo true}) then {throw "campaign suite did not complete"};
         _result = call DCAC_Test_fnc_checkWarMasters;
         if (isNil "_result" || {_result isNotEqualTo true}) then {throw "War Master suite did not complete"};
+        _result = call DCAC_Test_fnc_checkSupport;
+        if (isNil "_result" || {_result isNotEqualTo true}) then {throw "support suite did not complete"};
+        private _preset = ["DCAC_TheaterPreset", 0] call BIS_fnc_getParamValue;
+        if (_preset in [1, 2]) then {
+            private _services = DCAC_campaign get "theaterSupport";
+            private _eastJob = [1, 2] select (_preset - 1);
+            if ((((_services get "west") get "transit") select 0) != 0 ||
+                {(((_services get "east") get "transit") select 0) != _eastJob}) then {throw "live theater preset"};
+            diag_log format ["[DCAC TEST] PASS: live theater preset %1", _preset];
+        };
         private _opening = DCAC_campaign get "decisions";
         if (count _opening != 2 || {((_opening select 0) get "action") != "initiate"} ||
             {((_opening select 1) get "action") != "reinforce"}) then {throw "live War Masters did not initialize"};

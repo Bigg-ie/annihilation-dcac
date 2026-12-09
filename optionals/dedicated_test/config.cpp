@@ -14,6 +14,7 @@ class CfgFunctions {
             class checkServer { postInit = 1; };
             class checkCampaign {};
             class checkWarMasters {};
+            class checkSupport {};
         };
     };
 };
