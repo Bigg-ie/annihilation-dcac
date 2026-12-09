@@ -11,11 +11,11 @@ param(
 $ErrorActionPreference = 'Stop'
 $mod = (Resolve-Path -LiteralPath $ModPath).Path
 $server = (Resolve-Path -LiteralPath $ServerExe).Path
-$files = foreach ($relative in @('addons/dcac_campaign.pbo', 'optionals/@dcac_dedicated_test/addons/dcac_dedicated_test.pbo')) {
+$files = foreach ($relative in @('addons/dcac_campaign.pbo', 'optionals/@dcac_dedicated_test/addons/dcac_dedicated_test.pbo', 'optionals/@dcac_storage_probe/addons/dcac_storage_probe.pbo')) {
     $pbo = Get-Item -LiteralPath (Join-Path $mod $relative)
     $signatures = @(Get-ChildItem -LiteralPath $pbo.DirectoryName -Filter ($pbo.Name + '.*.bisign') -File)
     if ($signatures.Count -ne 1) { throw "Expected one release signature for $relative" }
-    $match = [regex]::Match($signatures[0].Name, '\.dcac_(?<build>[^_.]+\.[^_.]+\.[^_.]+)(?:_dcac_dedicated_test)?\.bisign$')
+    $match = [regex]::Match($signatures[0].Name, '\.dcac_(?<build>[^_.]+\.[^_.]+\.[^_.]+)(?:_dcac_(?:dedicated_test|storage_probe))?\.bisign$')
     if (!$match.Success) { throw "Could not identify build from $($signatures[0].Name)" }
     [pscustomobject]@{
         path = $relative
@@ -24,7 +24,7 @@ $files = foreach ($relative in @('addons/dcac_campaign.pbo', 'optionals/@dcac_de
     }
 }
 $build = $files[0].build
-if ($files[1].build -ne $build) { throw 'The campaign and test addon are from different builds.' }
+if (@($files | Where-Object build -ne $build).Count) { throw 'The campaign and test addons are from different builds.' }
 
 $cases = foreach ($district in @($false, $true)) {
     foreach ($preset in 0..2) {
@@ -39,10 +39,11 @@ $cases = foreach ($district in @($false, $true)) {
 function Read-PassingEvidence($case, [string]$path) {
     $rpt = Get-Item -LiteralPath $path
     $cfg = Get-Content -LiteralPath (Join-Path $rpt.Directory.Parent.FullName 'server.cfg') -Raw
-    if ($cfg -notmatch "DCAC_TheaterPreset\s*=\s*$($case.preset)\s*;" -or
+    if ($cfg -notmatch "DCAC_CommandMode\s*=\s*1\s*;" -or
+        $cfg -notmatch "DCAC_TheaterPreset\s*=\s*$($case.preset)\s*;" -or
         $cfg -notmatch "DCAC_DistrictPlanner\s*=\s*$([int]$case.district)\s*;") { return }
     $lines = @(Get-Content -LiteralPath $rpt.FullName)
-    foreach ($file in $files) {
+    foreach ($file in $files[0..1]) {
         $pboPath = Join-Path $mod $file.path
         $pattern = [regex]::Escape("$pboPath - $build") + '\s*$'
         if (!($lines -match $pattern)) { return }
@@ -67,6 +68,36 @@ $record = [ordered]@{
     results = @()
 }
 Write-Host "Sweep record: $recordPath"
+# Restart cases need the complete sequence from one fresh profile.
+$additional = [ordered]@{
+    'district-handoff' = @{ DistrictSlot = $true; TheaterPreset = 1 }
+    'command-map' = @{ CommandPrototype = $true }
+    'gravia-engagement' = @{ GraviaEngagement = $true }
+    'alpha-bravo' = @{ CampaignSlots = $true }
+    'storage-recovery' = @{}
+}
+foreach ($name in $additional.Keys) {
+    $caseRoot = Join-Path $sweep $name
+    $result = [ordered]@{ name = $name; status = 'FAIL'; source = 'run'; reports = @(); error = $null }
+    try {
+        $options = $additional[$name]
+        if ($name -eq 'storage-recovery') {
+            & (Join-Path $PSScriptRoot 'Run-StorageProbe.ps1') -ServerExe $server -ModPath $mod -Port $Port -RunRoot $caseRoot | Write-Host
+        } else {
+            & (Join-Path $PSScriptRoot 'Run-DedicatedSmoke.ps1') -ServerExe $server -ModPath $mod -Port $Port `
+                -RunRoot $caseRoot -TimeoutSeconds $TimeoutSeconds @options | Write-Host
+        }
+        $result.status = 'PASS'
+    } catch {
+        $result.error = $_.Exception.Message
+    }
+    $result.reports = @(Get-ChildItem -LiteralPath $caseRoot -Recurse -Filter '*.rpt' -File -ErrorAction SilentlyContinue | ForEach-Object {
+        [pscustomobject]@{ rpt = $_.FullName; lines = @(Select-String -LiteralPath $_.FullName -Pattern '\[DCAC (?:TEST|HANDOFF|SLOT TEST|STORAGE)\] (?:PASS|FAIL|STAGED|DETECTED):' | ForEach-Object Line) }
+    })
+    $record.results += [pscustomobject]$result
+    $record | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $recordPath -Encoding UTF8
+    Write-Host "$($result.status) $name"
+}
 foreach ($case in $cases) {
     $result = [ordered]@{ name = $case.name; status = 'FAIL'; source = 'run'; rpt = $null; lines = @(); error = $null }
     $caseRoot = Join-Path $sweep $case.name

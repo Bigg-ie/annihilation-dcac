@@ -5,8 +5,12 @@ param(
     [ValidateRange(1024, 65530)][int]$Port = 24820,
     [ValidateRange(60, 900)][int]$TimeoutSeconds = 240,
     [ValidateRange(0, 2)][int]$TheaterPreset = 0,
-    [string]$RunRoot = [IO.Path]::GetTempPath(),
-    [switch]$DistrictPlanner
+    [switch]$DistrictPlanner,
+    [switch]$DistrictSlot,
+    [switch]$CommandPrototype,
+    [switch]$GraviaEngagement,
+    [switch]$CampaignSlots,
+    [string]$RunRoot = [IO.Path]::GetTempPath()
 )
 $ErrorActionPreference = 'Stop'
 $exe = (Resolve-Path -LiteralPath $ServerExe).Path
@@ -18,8 +22,15 @@ foreach ($pbo in @((Join-Path $mod 'addons/dcac_campaign.pbo'), (Join-Path $test
 $run = Join-Path $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($RunRoot) ('dcac-smoke-' + [guid]::NewGuid().ToString('N'))
 $profile = Join-Path $run 'profile'
 $config = Join-Path $run 'server.cfg'
+if ($DistrictSlot) {
+    if ($PSBoundParameters.ContainsKey('TheaterPreset') -and $TheaterPreset -ne 1) { throw 'The district slot fixture requires theater preset 1.' }
+    $TheaterPreset = 1
+}
+$commandMode = if ($DistrictSlot) { 2 } elseif ($CampaignSlots) { 0 } elseif ($GraviaEngagement) { 3 } elseif ($CommandPrototype) { 2 } else { 1 }
 New-Item -ItemType Directory -Path $profile -Force | Out-Null
-@"
+function Invoke-SmokeStage([int]$Slot, [string]$Expected) {
+    $previousReports = @(Get-ChildItem -LiteralPath $profile -Recurse -Filter '*.rpt' -File | ForEach-Object FullName)
+    @"
 hostname = "DCAC isolated smoke test";
 password = "$([guid]::NewGuid().ToString('N'))";
 persistent = 1;
@@ -27,42 +38,54 @@ class Missions {
     class Front {
         template = "DCAC_Front.Altis";
         difficulty = "Regular";
-        class Params { DCAC_TheaterPreset = $TheaterPreset; DCAC_DistrictPlanner = $([int]$DistrictPlanner.IsPresent); };
+        class Params { DCAC_CommandMode = $commandMode; DCAC_CampaignSlot = $Slot; DCAC_TheaterPreset = $TheaterPreset; DCAC_DistrictPlanner = $([int]($DistrictPlanner -or $DistrictSlot)); };
     };
 };
 "@ | Set-Content -LiteralPath $config -Encoding ASCII
-# Quote each complete argument for Windows PowerShell's Start-Process.
-$serverArgs = @("-config=$config", "-profiles=$profile", '-name=DCACSmoke',
-    '-ip=127.0.0.1', "-port=$Port", "-mod=$mod", "-serverMod=$testMod", '-autoInit')
-$arguments = ($serverArgs | ForEach-Object { '"' + $_ + '"' }) -join ' '
-Write-Host "Smoke-test RPT directory: $profile"
-$process = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe -Parent) -ArgumentList $arguments -WindowStyle Hidden -PassThru
-try {
-    $timer = [Diagnostics.Stopwatch]::StartNew()
-    while ($timer.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
-        $log = Get-ChildItem -LiteralPath $profile -Recurse -Filter '*.rpt' -File |
-            Sort-Object LastWriteTime -Descending | Select-Object -First 1
-        if ($log) {
-            $report = Get-Content -LiteralPath $log.FullName -Raw -ErrorAction SilentlyContinue
-            if ($report -match '(?im)\[DCAC TEST\] FAIL:[^\r\n]*|Error in expression <|Error position: <') {
-                throw "Arma reported an error: $($Matches[0]). See $($log.FullName)"
-            }
-            if ($report -match '\[DCAC TEST\] PASS: dedicated Altis startup, campaign suite and empty-server stasis') {
-                if ($DistrictPlanner -and $report -notmatch '\[DCAC TEST\] PASS: live district mandates') {
-                    throw "Missing district planner evidence. See $($log.FullName)"
+    # Quote each complete argument for Windows PowerShell's Start-Process.
+    $serverArgs = @("-config=$config", "-profiles=$profile", '-name=DCACSmoke',
+        '-ip=127.0.0.1', "-port=$Port", "-mod=$mod", "-serverMod=$testMod", '-autoInit')
+    $arguments = ($serverArgs | ForEach-Object { '"' + $_ + '"' }) -join ' '
+    Write-Host "Smoke-test RPT directory: $profile"
+    $process = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe -Parent) -ArgumentList $arguments -WindowStyle Hidden -PassThru
+    try {
+        $timer = [Diagnostics.Stopwatch]::StartNew()
+        while ($timer.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
+            $log = Get-ChildItem -LiteralPath $profile -Recurse -Filter '*.rpt' -File |
+                Where-Object FullName -NotIn $previousReports | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+            if ($log) {
+                $report = Get-Content -LiteralPath $log.FullName -Raw -ErrorAction SilentlyContinue
+                if ($report -match '(?im)\[DCAC TEST\] FAIL:[^\r\n]*|\[DCAC SAVE\][^\r\n]*startup blocked[^\r\n]*|Error in expression <|Error position: <') {
+                    throw "Arma reported an error: $($Matches[0]). See $($log.FullName)"
                 }
-                if ($TheaterPreset -and $report -notmatch "\[DCAC TEST\] PASS: live theater preset $TheaterPreset") {
-                    throw "Expected live theater preset $TheaterPreset. See $($log.FullName)"
+                if ($report -match [regex]::Escape($Expected)) {
+                    if ($report -notmatch ("\[DCAC\] Mission mode=" + $commandMode + '"')) {
+                        throw "Expected mission mode $commandMode. See $($log.FullName)"
+                    }
+                    Write-Output "PASS. Engine RPT: $($log.FullName)"
+                    if ($Slot) { Select-String -LiteralPath $log.FullName -SimpleMatch $Expected | ForEach-Object Line }
+                    return
                 }
-                Write-Output "PASS. Engine RPT: $($log.FullName)"
-                return
             }
+            if ($process.HasExited) { throw "Server exited before a result. Check $profile" }
+            Start-Sleep -Seconds 1
         }
-        if ($process.HasExited) { throw "Server exited before a result. Check $profile" }
-        Start-Sleep -Seconds 1
+        throw "No completed engine test within $TimeoutSeconds seconds. Check $profile"
+    } finally {
+        if (!$process.HasExited) { $process.Kill(); $process.WaitForExit() }
+        $process.Dispose()
     }
-    throw "No completed engine test within $TimeoutSeconds seconds. Check $profile"
-} finally {
-    if (!$process.HasExited) { $process.Kill(); $process.WaitForExit() }
-    $process.Dispose()
+}
+
+if ($DistrictSlot) {
+    Invoke-SmokeStage 1 '[DCAC HANDOFF] PASS: reserved'
+    Invoke-SmokeStage 1 '[DCAC HANDOFF] PASS: dispatched'
+    Invoke-SmokeStage 1 '[DCAC HANDOFF] PASS: arrived'
+} elseif ($CampaignSlots) {
+    Invoke-SmokeStage 1 '[DCAC SLOT TEST] PASS: Alpha departure'
+    Invoke-SmokeStage 2 '[DCAC SLOT TEST] PASS: Bravo opening state isolated'
+    Invoke-SmokeStage 1 '[DCAC SLOT TEST] PASS: Alpha restart'
+    Invoke-SmokeStage 2 '[DCAC SLOT TEST] PASS: Bravo opening state isolated'
+} else {
+    Invoke-SmokeStage 0 '[DCAC TEST] PASS: dedicated Altis startup, campaign suite and empty-server stasis'
 }

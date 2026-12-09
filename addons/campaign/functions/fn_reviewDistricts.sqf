@@ -29,6 +29,16 @@ if (_pending != "") then {
 private _reserveId = _side + "_reserve";
 private _reserve = (_state get "formations") get _reserveId;
 if ((_reserve get "activeOrder") != _pending) exitWith {};
+// A lease transfers new decisions. Keep accounting for previously accepted work.
+if (_side == "west" && {(_state getOrDefault ["commander",-1]) != -1}) exitWith {
+    if (_pending != "") then {
+        private _order = _orders get _pending;
+        if ((_order get "status") == "reserved") then {
+            [_state,_side,_pending,_order get "intent",_order get "destination",_order get "allowedSuccessors",
+                _order get "planRevision",_order get "cost","existing commitment"] call DCAC_fnc_applyDistrictOrder;
+        };
+    };
+};
 private _heldObjective = "";
 if (_pending != "") then {_heldObjective = (_orders get _pending) get "destination"};
 if (_pending != "" && {((_orders get _pending) get "status") != "reserved"}) exitWith {};

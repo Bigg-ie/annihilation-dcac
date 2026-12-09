@@ -26,25 +26,29 @@ private _action = "hold";
 private _reason = "reserve in position";
 private _destination = "";
 private _cost = 0;
-if (_supply < 40 || {_personnel < 16} || {_personnel < _opposition}) then {
-    _reason = if (_supply < 40) then {"depot stock below 40"} else {"insufficient reserve strength"};
-    if (_atTown) then {_action = "withdraw"; _destination = _depotId};
+if ("engagement" in _formation) then {
+    _reason = "reserve committed at Gravia";
 } else {
-    if (!_atTown) then {
-        switch (true) do {
-            case (_spendable < 40): {
-                _reason = format ["depot stock protected for %1", _support get "protectedFor"];
+    if (_supply < 40 || {_personnel < 16} || {_personnel < _opposition}) then {
+        _reason = if (_supply < 40) then {"depot stock below 40"} else {"insufficient reserve strength"};
+        if (_atTown) then {_action = "withdraw"; _destination = _depotId};
+    } else {
+        if (!_atTown) then {
+            switch (true) do {
+                case (_spendable < 40): {
+                    _reason = format ["depot stock protected for %1", _support get "protectedFor"];
+                };
+                case (_observed < 0 || {_clock - _observed > 120}): {
+                    _reason = "no current Gravia report";
+                };
+                case (_owner != _side || {_opposition > 0}): {
+                    _action = if (_owner == _side) then {"reinforce"} else {"initiate"};
+                    _reason = if (_owner == _side) then {"pressure reported at friendly town"} else {"reported hostile town within reserve strength"};
+                    _destination = "town";
+                    _cost = 40;
+                };
+                default {_reason = "friendly town reported clear"};
             };
-            case (_observed < 0 || {_clock - _observed > 120}): {
-                _reason = "no current Gravia report";
-            };
-            case (_owner != _side || {_opposition > 0}): {
-                _action = if (_owner == _side) then {"reinforce"} else {"initiate"};
-                _reason = if (_owner == _side) then {"pressure reported at friendly town"} else {"reported hostile town within reserve strength"};
-                _destination = "town";
-                _cost = 40;
-            };
-            default {_reason = "friendly town reported clear"};
         };
     };
 };
