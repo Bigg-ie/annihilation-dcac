@@ -1,6 +1,9 @@
 // Runs the actual campaign functions, independently of the game clock and editor.
 DCAC_fnc_newAltisFront = compile preprocessFileLineNumbers "addons/campaign/functions/fn_newAltisFront.sqf";
 DCAC_fnc_scheduleMove = compile preprocessFileLineNumbers "addons/campaign/functions/fn_scheduleMove.sqf";
+DCAC_fnc_queueArrival = compile preprocessFileLineNumbers "addons/campaign/functions/fn_queueArrival.sqf";
+DCAC_fnc_districtBudget = compile preprocessFileLineNumbers "addons/campaign/functions/fn_districtBudget.sqf";
+DCAC_fnc_applyDistrictOrder = compile preprocessFileLineNumbers "addons/campaign/functions/fn_applyDistrictOrder.sqf";
 DCAC_fnc_advanceCampaign = compile preprocessFileLineNumbers "addons/campaign/functions/fn_advanceCampaign.sqf";
 DCAC_fnc_startWarMasters = compile preprocessFileLineNumbers "addons/campaign/functions/fn_startWarMasters.sqf";
 DCAC_fnc_reviewSide = compile preprocessFileLineNumbers "addons/campaign/functions/fn_reviewSide.sqf";
@@ -23,3 +26,5 @@ _passed = call compile preprocessFileLineNumbers "optionals/dedicated_test/fn_ch
 if (isNil "_passed" || {_passed isNotEqualTo true}) then {throw "Theater support suite did not complete"};
 _passed = call compile preprocessFileLineNumbers "optionals/dedicated_test/fn_checkDistricts.sqf";
 if (isNil "_passed" || {_passed isNotEqualTo true}) then {throw "District suite did not complete"};
+_passed = call compile preprocessFileLineNumbers "optionals/dedicated_test/fn_checkReservations.sqf";
+if (isNil "_passed" || {_passed isNotEqualTo true}) then {throw "Reservation suite did not complete"};

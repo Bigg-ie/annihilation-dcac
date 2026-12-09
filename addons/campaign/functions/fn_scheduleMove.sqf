@@ -9,7 +9,8 @@ if (_id in _orders) exitWith {
     private _existing = _orders get _id;
     (_existing get "formation") isEqualTo _formationId &&
     {(_existing get "destination") isEqualTo _destination} &&
-    {(_existing get "arrival") isEqualTo _arrival}
+    {(_existing getOrDefault ["arrival", -1]) isEqualTo _arrival} &&
+    {(_existing get "status") in ["pending","completed"]}
 };
 
 private _formations = _state get "formations";
@@ -23,14 +24,7 @@ private _order = createHashMapFromArray [
     ["formation", _formationId], ["destination", _destination],
     ["issued", _state get "clock"], ["arrival", _arrival], ["status", "pending"]
 ];
-private _queue = _state get "pendingMoves";
-// Retain issue order when two formations arrive in the same campaign second.
-private _index = _queue findIf {((_orders get _x) get "arrival") > _arrival};
-if (_index < 0) then {
-    _queue pushBack _id;
-} else {
-    _state set ["pendingMoves", (_queue select [0, _index]) + [_id] + (_queue select [_index, count _queue - _index])];
-};
 _orders set [_id, _order];
 _formation set ["activeOrder", _id];
+[_state, _id] call DCAC_fnc_queueArrival;
 true

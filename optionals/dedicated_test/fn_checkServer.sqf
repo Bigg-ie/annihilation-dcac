@@ -16,6 +16,8 @@ if (!isDedicated) exitWith {};
         if (isNil "_result" || {_result isNotEqualTo true}) then {throw "support suite did not complete"};
         _result = call DCAC_Test_fnc_checkDistricts;
         if (isNil "_result" || {_result isNotEqualTo true}) then {throw "district suite did not complete"};
+        _result = call DCAC_Test_fnc_checkReservations;
+        if (isNil "_result" || {_result isNotEqualTo true}) then {throw "reservation suite did not complete"};
         private _preset = ["DCAC_TheaterPreset", 0] call BIS_fnc_getParamValue;
         if (_preset in [1, 2]) then {
             private _services = DCAC_campaign get "theaterSupport";
@@ -47,7 +49,9 @@ if (!isDedicated) exitWith {};
         uiSleep 35;
         if ((DCAC_campaign get "clock") != 0) then {throw "empty campaign clock advanced"};
         private _order = (DCAC_campaign get "orders") get _eastOrder;
-        if ((_order get "status") != "pending") then {throw "empty server completed the reserve order"};
+        private _districtMode = "districtOffices" in DCAC_campaign;
+        if ((_order get "status") != (["pending","reserved"] select _districtMode)) then {throw "order progressed on empty server"};
+        if (_districtMode && {(DCAC_campaign get "pendingMoves") isNotEqualTo []}) then {throw "empty server dispatched a district order"};
         private _depot = (DCAC_campaign get "locations") get "east_depot";
         if (markerType "dcac_test_reserve" != "mil_triangle" ||
             {(markerPos "dcac_test_reserve") distance2D (_depot get "position") > 1}) then {

@@ -13,6 +13,9 @@ class CfgFunctions {
             file = "\z\dcac\addons\campaign\functions";
             class newAltisFront {};
             class scheduleMove {};
+            class queueArrival {};
+            class districtBudget {};
+            class applyDistrictOrder {};
             class advanceCampaign {};
             class startWarMasters {};
             class reviewSide {};

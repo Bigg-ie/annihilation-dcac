@@ -21,6 +21,12 @@ districts. See the server RPT entries tagged `[DCAC INTENT]` for the actual choi
 The observer map shows reserve movement. This exercise tracks district service separately
 for each side. Battle resolution and territorial capture are tracked in issue #20.
 
+Selecting a district reserves its supply and locks the formation. At the next
+15-second campaign review the commander checks the reports, stock and readiness again.
+A valid reservation dispatches once and arrives 30 occupied seconds later. A replacement
+starts a fresh reservation interval. Releasing a reservation makes the stock available
+again. The depot balance falls only when the formation departs.
+
 The dedicated smoke script accepts `-DistrictPlanner` together with `-TheaterPreset 1`
 (U.S./AFRF) or `2` (U.S./PLA). Its regression suite also compares all three policies
 against identical starting inventory and tests a report delivered to only one side.

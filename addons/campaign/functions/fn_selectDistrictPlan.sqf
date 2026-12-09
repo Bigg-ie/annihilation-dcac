@@ -1,5 +1,5 @@
 // Pure selector. Receives a side view and scenario plans, with no access to live formations.
-params ["_plans", "_reports", "_credits", "_quotes", "_available", "_clock", "_policy", "_priority", "_incumbent", ["_position", ""]];
+params ["_plans", "_reports", "_credits", "_quotes", "_available", "_clock", "_policy", "_priority", "_incumbent", ["_position", ""], ["_reservedObjective", ""]];
 if (count _credits >= 2) exitWith {["complete", "", [], "mandate achieved", []]};
 private _beliefs = createHashMap;
 {_beliefs set [_x, [_y, _clock] call DCAC_fnc_supportBelief]} forEach _reports;
@@ -8,6 +8,7 @@ private _bestKey = [];
 private _bestNext = "";
 private _bestAllowed = [];
 private _alternatives = [];
+private _retained = [];
 private _orderedPlans = +_plans;
 _orderedPlans sort true;
 private _usable = {
@@ -50,6 +51,10 @@ private _usable = {
         // earns continuity only in the absence of an equally feasible independent plan.
         _score = 4 * _preference;
         if (_policy == "afrf" && {_preference > 0} && {!_linked}) then {_score = _score + 1};
+        if (_id == _incumbent && {_reservedObjective != ""} &&
+            {_next == _reservedObjective || {_first in _credits && {_reservedObjective in _allowed}}}) then {
+            _retained = [_id, _reservedObjective, _allowed, _score];
+        };
         private _key = [_score, [0,1] select (_id == _incumbent), -((_branches select 0) select 0)];
         private _wins = _bestKey isEqualTo [];
         if (!_wins) then {
@@ -67,4 +72,7 @@ private _usable = {
     _alternatives pushBack [_id, _reason, _score, _next, _branches];
 } forEach _orderedPlans;
 if (_bestId == "") exitWith {["hold", "", [], "no feasible district plan", _alternatives]};
+if (_retained isNotEqualTo [] && {(_bestKey select 0) < (_retained select 3) + 3}) exitWith {
+    [_retained select 0, _retained select 1, _retained select 2, "retain eligible reservation", _alternatives]
+};
 [_bestId, _bestNext, _bestAllowed, "selected", _alternatives]
