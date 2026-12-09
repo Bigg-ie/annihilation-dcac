@@ -1,0 +1,72 @@
+version=54;
+binarizationWanted=0;
+sourceName="DCAC_Front";
+addons[]={"A3_Characters_F_BLUFOR"};
+randomSeed=1;
+class Mission {
+    class Intel {
+        briefingName="Annihilation - Altis campaign prototype";
+        year=2035;
+        month=6;
+        day=1;
+        hour=12;
+        minute=0;
+    };
+    class Entities {
+        items=1;
+        class Item0 {
+            dataType="Group";
+            side="West";
+            class Entities {
+                items=5;
+                class Item0 {
+                    dataType="Object";
+                    class PositionInfo { position[]={14530,0,16780}; };
+                    side="West";
+                    flags=7;
+                    class Attributes { isPlayer=1; };
+                    id=1;
+                    type="B_Soldier_F";
+                };
+                class Item1 {
+                    dataType="Object";
+                    class PositionInfo { position[]={14532,0,16780}; };
+                    side="West";
+                    flags=5;
+                    class Attributes { isPlayable=1; };
+                    id=2;
+                    type="B_Soldier_F";
+                };
+                class Item2 {
+                    dataType="Object";
+                    class PositionInfo { position[]={14534,0,16780}; };
+                    side="West";
+                    flags=5;
+                    class Attributes { isPlayable=1; };
+                    id=3;
+                    type="B_Soldier_F";
+                };
+                class Item3 {
+                    dataType="Object";
+                    class PositionInfo { position[]={14536,0,16780}; };
+                    side="West";
+                    flags=5;
+                    class Attributes { isPlayable=1; };
+                    id=4;
+                    type="B_Soldier_F";
+                };
+                class Item4 {
+                    dataType="Object";
+                    class PositionInfo { position[]={14538,0,16780}; };
+                    side="West";
+                    flags=5;
+                    class Attributes { isPlayable=1; };
+                    id=5;
+                    type="B_Soldier_F";
+                };
+            };
+            class Attributes {};
+            id=0;
+        };
+    };
+};
