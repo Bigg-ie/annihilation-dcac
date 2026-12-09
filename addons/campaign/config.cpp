@@ -16,6 +16,11 @@ class CfgFunctions {
             class advanceCampaign {};
             class startWarMasters {};
             class reviewSide {};
+            class initDistricts {};
+            class districtReport {};
+            class recordClaim {};
+            class selectDistrictPlan {};
+            class reviewDistricts {};
             class initSupport {};
             class reviewSupport {};
             class supportReport {};

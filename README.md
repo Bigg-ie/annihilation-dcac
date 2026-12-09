@@ -12,6 +12,19 @@ On one Altis front, let both War Masters fight over a town while the server adva
 
 [Faction doctrine research, Altis presets and acceptance cases](docs/faction-doctrine.md)
 
+In **Two War Masters**, select **Activate two Altis districts** to run the campaign planner.
+Each side must service two of Gravia, Athira and Telos using a single reserve and its own
+reports and supply. The U.S. exercise favors keeping a second destination available,
+the AFRF exercise favors continuity at Gravia, and the PLA exercise favors completing
+a shared district milestone. Each order retains its plan revision and permitted successor
+districts. See the server RPT entries tagged `[DCAC INTENT]` for the actual choices.
+The observer map shows reserve movement. This exercise tracks district service separately
+for each side. Battle resolution and territorial capture are tracked in issue #20.
+
+The dedicated smoke script accepts `-DistrictPlanner` together with `-TheaterPreset 1`
+(U.S./AFRF) or `2` (U.S./PLA). Its regression suite also compares all three policies
+against identical starting inventory and tests a report delivered to only one side.
+
 Open one issue for a change players can observe or developers can verify. State the expected result and how to reproduce the test. Reference that issue in the pull request. For multiplayer changes, record the terrain, server preset, player count and actual dedicated-server result. Mark anything checked only in the editor accordingly.
 
 ## Run the Altis prototype
