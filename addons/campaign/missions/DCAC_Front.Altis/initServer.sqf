@@ -9,6 +9,9 @@ isNil {
             [DCAC_campaign, "west", "us_joint", "us_joint"] call DCAC_fnc_initSupport;
             [DCAC_campaign, "east", _eastProfile, _eastProfile] call DCAC_fnc_initSupport;
         };
+        if ((["DCAC_DistrictPlanner", 0] call BIS_fnc_getParamValue) == 1) then {
+            [DCAC_campaign] call DCAC_fnc_initDistricts;
+        };
         [DCAC_campaign] call DCAC_fnc_startWarMasters;
     } else {
         [DCAC_campaign, "redeploy_east", "east_reserve", "town", 30] call DCAC_fnc_scheduleMove;

@@ -5,7 +5,8 @@ param(
     [ValidateRange(1024, 65530)][int]$Port = 24820,
     [ValidateRange(60, 900)][int]$TimeoutSeconds = 240,
     [ValidateRange(0, 2)][int]$TheaterPreset = 0,
-    [string]$RunRoot = [IO.Path]::GetTempPath()
+    [string]$RunRoot = [IO.Path]::GetTempPath(),
+    [switch]$DistrictPlanner
 )
 $ErrorActionPreference = 'Stop'
 $exe = (Resolve-Path -LiteralPath $ServerExe).Path
@@ -26,7 +27,7 @@ class Missions {
     class Front {
         template = "DCAC_Front.Altis";
         difficulty = "Regular";
-        class Params { DCAC_TheaterPreset = $TheaterPreset; };
+        class Params { DCAC_TheaterPreset = $TheaterPreset; DCAC_DistrictPlanner = $([int]$DistrictPlanner.IsPresent); };
     };
 };
 "@ | Set-Content -LiteralPath $config -Encoding ASCII
@@ -47,10 +48,13 @@ try {
                 throw "Arma reported an error: $($Matches[0]). See $($log.FullName)"
             }
             if ($report -match '\[DCAC TEST\] PASS: dedicated Altis startup, campaign suite and empty-server stasis') {
-                Write-Output "PASS. Engine RPT: $($log.FullName)"
+                if ($DistrictPlanner -and $report -notmatch '\[DCAC TEST\] PASS: live district mandates') {
+                    throw "Missing district planner evidence. See $($log.FullName)"
+                }
                 if ($TheaterPreset -and $report -notmatch "\[DCAC TEST\] PASS: live theater preset $TheaterPreset") {
                     throw "Expected live theater preset $TheaterPreset. See $($log.FullName)"
                 }
+                Write-Output "PASS. Engine RPT: $($log.FullName)"
                 return
             }
         }

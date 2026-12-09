@@ -4,6 +4,11 @@ DCAC_fnc_scheduleMove = compile preprocessFileLineNumbers "addons/campaign/funct
 DCAC_fnc_advanceCampaign = compile preprocessFileLineNumbers "addons/campaign/functions/fn_advanceCampaign.sqf";
 DCAC_fnc_startWarMasters = compile preprocessFileLineNumbers "addons/campaign/functions/fn_startWarMasters.sqf";
 DCAC_fnc_reviewSide = compile preprocessFileLineNumbers "addons/campaign/functions/fn_reviewSide.sqf";
+DCAC_fnc_initDistricts = compile preprocessFileLineNumbers "addons/campaign/functions/fn_initDistricts.sqf";
+DCAC_fnc_districtReport = compile preprocessFileLineNumbers "addons/campaign/functions/fn_districtReport.sqf";
+DCAC_fnc_recordClaim = compile preprocessFileLineNumbers "addons/campaign/functions/fn_recordClaim.sqf";
+DCAC_fnc_selectDistrictPlan = compile preprocessFileLineNumbers "addons/campaign/functions/fn_selectDistrictPlan.sqf";
+DCAC_fnc_reviewDistricts = compile preprocessFileLineNumbers "addons/campaign/functions/fn_reviewDistricts.sqf";
 DCAC_fnc_initSupport = compile preprocessFileLineNumbers "addons/campaign/functions/fn_initSupport.sqf";
 DCAC_fnc_reviewSupport = compile preprocessFileLineNumbers "addons/campaign/functions/fn_reviewSupport.sqf";
 DCAC_fnc_supportReport = compile preprocessFileLineNumbers "addons/campaign/functions/fn_supportReport.sqf";
@@ -16,3 +21,5 @@ _passed = call compile preprocessFileLineNumbers "optionals/dedicated_test/fn_ch
 if (isNil "_passed" || {_passed isNotEqualTo true}) then {throw "War Master suite did not complete"};
 _passed = call compile preprocessFileLineNumbers "optionals/dedicated_test/fn_checkSupport.sqf";
 if (isNil "_passed" || {_passed isNotEqualTo true}) then {throw "Theater support suite did not complete"};
+_passed = call compile preprocessFileLineNumbers "optionals/dedicated_test/fn_checkDistricts.sqf";
+if (isNil "_passed" || {_passed isNotEqualTo true}) then {throw "District suite did not complete"};
