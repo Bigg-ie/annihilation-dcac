@@ -1,7 +1,12 @@
 // Run initialization and clock mutations without scheduled-script interleaving.
 isNil {
     DCAC_campaign = ["altis_prototype"] call DCAC_fnc_newAltisFront;
-    [DCAC_campaign, "redeploy_east", "east_reserve", "town", 30] call DCAC_fnc_scheduleMove;
+    private _autonomous = (["DCAC_CommandMode", 1] call BIS_fnc_getParamValue) == 1;
+    if (_autonomous) then {
+        [DCAC_campaign] call DCAC_fnc_startWarMasters;
+    } else {
+        [DCAC_campaign, "redeploy_east", "east_reserve", "town", 30] call DCAC_fnc_scheduleMove;
+    };
 
     private _locations = DCAC_campaign get "locations";
     {
@@ -10,10 +15,16 @@ isNil {
         _marker setMarkerTypeLocal "mil_dot";
         _marker setMarkerText (_location get "name");
     } forEach (keys _locations);
-    private _reserve = createMarker ["dcac_test_reserve", (_locations get "east_depot") get "position"];
-    _reserve setMarkerTypeLocal "mil_triangle";
-    _reserve setMarkerColorLocal "ColorEAST";
-    _reserve setMarkerText "Prototype observer: east reserve";
+    DCAC_reserveMarkers = createHashMapFromArray [["east_reserve", "dcac_test_reserve"]];
+    if (_autonomous) then {DCAC_reserveMarkers set ["west_reserve", "dcac_west_reserve"]};
+    {
+        private _formation = (DCAC_campaign get "formations") get _x;
+        private _side = _formation get "side";
+        private _reserve = createMarker [_y, (_locations get (_formation get "location")) get "position"];
+        _reserve setMarkerTypeLocal "mil_triangle";
+        _reserve setMarkerColorLocal (if (_side == "west") then {"ColorWEST"} else {"ColorEAST"});
+        _reserve setMarkerText format ["Prototype observer: %1 reserve", _side];
+    } forEach DCAC_reserveMarkers;
     createMarker ["respawn_west", [14530, 16780]];
 
     DCAC_lastSample = floor time;
@@ -26,12 +37,14 @@ isNil {
         private _occupied = (allPlayers findIf {!(_x isKindOf "HeadlessClient_F")}) >= 0;
         if (_occupied && DCAC_wasOccupied && _elapsed > 0) then {
             private _target = (DCAC_campaign get "clock") + _elapsed;
-            private _arrivals = [DCAC_campaign, _target] call DCAC_fnc_advanceCampaign;
-            if ("redeploy_east" in _arrivals) then {
-                private _town = (DCAC_campaign get "locations") get "town";
-                "dcac_test_reserve" setMarkerPos (_town get "position");
-                diag_log format ["[DCAC] redeploy_east completed at campaign second %1", _target];
-            };
+            private _arrivals = [DCAC_campaign, _target] call DCAC_fnc_tickFront;
+            {
+                private _order = (DCAC_campaign get "orders") get _x;
+                private _marker = DCAC_reserveMarkers getOrDefault [_order get "formation", ""];
+                private _destination = (DCAC_campaign get "locations") get (_order get "destination");
+                if (_marker != "") then {_marker setMarkerPos (_destination get "position")};
+                diag_log format ["[DCAC] %1 completed at campaign second %2", _x, _order get "arrival"];
+            } forEach _arrivals;
         };
         DCAC_wasOccupied = _occupied;
     }];

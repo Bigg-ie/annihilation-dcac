@@ -10,12 +10,17 @@ if (!isDedicated) exitWith {};
         if ((DCAC_campaign get "id") != "altis_prototype") then {throw "incorrect live campaign"};
         private _result = call DCAC_Test_fnc_checkCampaign;
         if (isNil "_result" || {_result isNotEqualTo true}) then {throw "campaign suite did not complete"};
+        _result = call DCAC_Test_fnc_checkWarMasters;
+        if (isNil "_result" || {_result isNotEqualTo true}) then {throw "War Master suite did not complete"};
+        private _opening = DCAC_campaign get "decisions";
+        if (count _opening != 2 || {((_opening select 0) get "action") != "initiate"} ||
+            {((_opening select 1) get "action") != "reinforce"}) then {throw "live War Masters did not initialize"};
 
         // The prototype order is due at 30 active seconds. Leave the real
         // instance alone for longer than this and check both model and marker.
         uiSleep 35;
         if ((DCAC_campaign get "clock") != 0) then {throw "empty campaign clock advanced"};
-        private _order = (DCAC_campaign get "orders") get "redeploy_east";
+        private _order = (DCAC_campaign get "orders") get ((_opening select 1) get "order");
         if ((_order get "status") != "pending") then {throw "empty server completed the reserve order"};
         private _depot = (DCAC_campaign get "locations") get "east_depot";
         if (markerType "dcac_test_reserve" != "mil_triangle" ||

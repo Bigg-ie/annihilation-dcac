@@ -16,7 +16,13 @@ Open one issue for a change players can observe or developers can verify. State 
 
 Build from the repository root with `hemtt build --no-bin` (tested with HEMTT 1.24). For a signed test package use `hemtt release --no-bin`. Load the resulting mod on the server and clients. In FASTER select the bundled `DCAC_Front.Altis` scenario, displayed as **Annihilation - Altis campaign prototype**. The five observer slots use vanilla Arma 3 equipment.
 
-Join a BLUFOR slot and open the map. The red triangle starts at East depot and moves to Gravia after 30 active campaign seconds. The dedicated server logs the arrival once under `[DCAC]`. The triangle exposes the test formation so observers can verify the arrival. The scenario currently demonstrates virtual movement and starts fresh on mission load. War Master decisions and disk saves are tracked separately in the roadmap.
+Join a BLUFOR observer slot and open the map. The default **Two War Masters** mode shows both reserves. BLUFOR issues an order to move into Gravia. OPFOR reinforces it. Both reach town after 30 occupied campaign seconds. These prototype markers expose both sides for testing. The command map and engagement system are later milestone items.
+
+Each War Master reviews Gravia every 15 campaign seconds, after due movements arrive. Each starts with a dated briefing. A reserve in town updates its side's report from the local formation records. At the depot, a War Master retains its last report for 120 seconds. An outbound order costs 40 depot supply and requires at least 16 personnel and enough strength to match the reported opposition. A reserve in town withdraws if stock or strength falls below those thresholds. An idle reserve at the depot can initiate again when enough stock or personnel returns and its report is current. Travel takes 30 campaign seconds in this fixture.
+
+Look for `[DCAC WM]` in the server RPT. Each order and change in hold rationale records the side, campaign second, report, personnel, stock before commitment, cost, reason and order ID. The dedicated regression changes stocks and personnel on independent campaign records to exercise withdrawal and counterattack for both sides. Combat resolution, automatic resupply and changes of town ownership are outside this prototype.
+
+Select **Clock regression (one reserve)** under **Campaign command** to repeat the PR #8 player join/rejoin test. In that mode the red triangle moves from East depot to Gravia after 30 occupied seconds, and the server logs `redeploy_east` once. Both modes start fresh on mission load.
 
 ### Campaign state and clock
 
