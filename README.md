@@ -12,4 +12,26 @@ On one Altis front, let both War Masters fight over a town while the server adva
 
 Open one issue for a change players can observe or developers can verify. State the expected result and how to reproduce the test. Reference that issue in the pull request. For multiplayer changes, record the terrain, server preset, player count and actual dedicated-server result. Mark anything checked only in the editor accordingly.
 
-The repository starts with the design and development backlog. A playable build is a future milestone.
+## Run the Altis prototype
+
+Build from the repository root with `hemtt build --no-bin` (tested with HEMTT 1.24). For a signed test package use `hemtt release --no-bin`. Load the resulting mod on the server and clients. In FASTER select the bundled `DCAC_Front.Altis` scenario, displayed as **Annihilation - Altis campaign prototype**. The five observer slots use vanilla Arma 3 equipment.
+
+Join a BLUFOR slot and open the map. The red triangle starts at East depot and moves to Gravia after 30 active campaign seconds. The dedicated server logs the arrival once under `[DCAC]`. The triangle exposes the test formation so observers can verify the arrival. The scenario currently demonstrates virtual movement and starts fresh on mission load. War Master decisions and disk saves are tracked separately in the roadmap.
+
+### Campaign state and clock
+
+`DCAC_fnc_newAltisFront` creates a server-owned record with stable string IDs for the campaign, locations, formations and orders. Stocks belong to locations and reports belong to each side. A move has an absolute arrival time. Reissuing the same order ID with identical parameters is safe. A server tick drains due orders in arrival order, releases each formation and retains its completed order for inspection. While the mission is running, the clock samples occupancy once per mission second and credits intervals with human players at both ends.
+
+The regression script runs against the same SQF functions as the bundled mission. From the repository root, run `sqfvm -a -v ".|/" --input-sqf tests/campaign.sqf` and look for `DCAC PASS: campaign state and clock`. In-engine acceptance also requires a FASTER session. Join, leave before the arrival, let the empty mission remain running for over 30 seconds, then rejoin. Verify the order finishes only after the remaining active time and a second joining player sees the same marker.
+
+### Dedicated smoke test on Windows
+
+Use an existing Arma 3 dedicated-server installation. From the extracted smoke-test kit run:
+
+```powershell
+.\Run-DedicatedSmoke.ps1 -ServerExe 'D:\Arma3Server\arma3server_x64.exe'
+```
+
+Substitute the path to your server executable. The kit includes the campaign mod and a server-only test addon. From a source checkout, build with `hemtt build --no-bin` and run `tests\Run-DedicatedSmoke.ps1` with `-ModPath .hemttout\build`. The launcher uses a fresh temporary profile, local loopback and port 24820 (override with `-Port`). It stops its own process at completion and prints the RPT directory. The existing FASTER profile is separate.
+
+Arma loads the normal Altis scenario. The test addon runs the regression cases against the engine-registered SQF functions on independent campaign records, then checks the live campaign after 35 seconds with no players. A passing RPT shows `[DCAC TEST] PASS`. A failed assertion, script error, early exit or timeout fails the launcher. Multiplayer join/leave and client-visible marker replication still need a client connection.
