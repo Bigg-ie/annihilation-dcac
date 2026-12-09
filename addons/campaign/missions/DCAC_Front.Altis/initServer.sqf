@@ -3,6 +3,12 @@ isNil {
     DCAC_campaign = ["altis_prototype"] call DCAC_fnc_newAltisFront;
     private _autonomous = (["DCAC_CommandMode", 1] call BIS_fnc_getParamValue) == 1;
     if (_autonomous) then {
+        private _preset = ["DCAC_TheaterPreset", 0] call BIS_fnc_getParamValue;
+        if (_preset in [1, 2]) then {
+            private _eastProfile = ["afrf", "pla"] select (_preset - 1);
+            [DCAC_campaign, "west", "us_joint", "us_joint"] call DCAC_fnc_initSupport;
+            [DCAC_campaign, "east", _eastProfile, _eastProfile] call DCAC_fnc_initSupport;
+        };
         [DCAC_campaign] call DCAC_fnc_startWarMasters;
     } else {
         [DCAC_campaign, "redeploy_east", "east_reserve", "town", 30] call DCAC_fnc_scheduleMove;

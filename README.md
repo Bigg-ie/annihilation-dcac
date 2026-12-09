@@ -10,6 +10,8 @@ On one Altis front, let both War Masters fight over a town while the server adva
 
 ## Development workflow
 
+[Faction doctrine research, Altis presets and acceptance cases](docs/faction-doctrine.md)
+
 Open one issue for a change players can observe or developers can verify. State the expected result and how to reproduce the test. Reference that issue in the pull request. For multiplayer changes, record the terrain, server preset, player count and actual dedicated-server result. Mark anything checked only in the editor accordingly.
 
 ## Run the Altis prototype

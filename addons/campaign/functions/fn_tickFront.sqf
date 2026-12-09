@@ -6,6 +6,9 @@ private _arrivals = [];
 private _next = _state get "nextReview";
 while {_next <= _target} do {
     _arrivals append ([_state, _next] call DCAC_fnc_advanceCampaign);
+    if ("theaterSupport" in _state) then {
+        {[_state, _x] call DCAC_fnc_reviewSupport} forEach ["west", "east"];
+    };
     [_state, "west", "east"] call DCAC_fnc_reviewSide;
     [_state, "east", "west"] call DCAC_fnc_reviewSide;
     _next = _next + 15;

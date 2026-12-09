@@ -16,6 +16,10 @@ class CfgFunctions {
             class advanceCampaign {};
             class startWarMasters {};
             class reviewSide {};
+            class initSupport {};
+            class reviewSupport {};
+            class supportReport {};
+            class supportBelief {};
             class tickFront {};
         };
     };
