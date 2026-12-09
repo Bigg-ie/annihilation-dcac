@@ -27,9 +27,26 @@ A valid reservation dispatches once and arrives 30 occupied seconds later. A rep
 starts a fresh reservation interval. Releasing a reservation makes the stock available
 again. The depot balance falls only when the formation departs.
 
-The dedicated smoke script accepts `-DistrictPlanner` together with `-TheaterPreset 1`
-(U.S./AFRF) or `2` (U.S./PLA). Its regression suite also compares all three policies
-against identical starting inventory and tests a report delivered to only one side.
+For release verification, run the six Altis combinations against one signed package.
+Use the existing release directory for a build that has already been packaged.
+
+```powershell
+.\tests\Run-VerificationSweep.ps1 -ServerExe 'E:\Arma 3 Server\arma3server_x64.exe' `
+    -ModPath .\.hemttout\release -RunRoot ..\annihilation-smoke-runs
+```
+
+The sweep runs the observer and district planner with each of the three theater presets.
+It uses one isolated loopback server at a time and records package hashes, each exact
+engine result and its RPT path in `results.json`. Supply earlier RPT paths with
+`-PriorRpt` to carry forward evidence from the same unchanged release directory.
+The runner checks the build and loaded PBO paths in each RPT and requires the matching
+scenario parameters and pass markers. It runs every remaining combination even if one fails.
+
+Each dedicated run includes the campaign clock, War Master, support, district and
+reservation regression suites. Client join, leave and map observation are separate
+checks for an occupied server. Record them against the same build when a signed-in
+client is available. The command map, engagement, playtest metrics and named-slot tests
+belong to builds containing those features.
 
 Open one issue for a change players can observe or developers can verify. State the expected result and how to reproduce the test. Reference that issue in the pull request. For multiplayer changes, record the terrain, server preset, player count and actual dedicated-server result. Mark anything checked only in the editor accordingly.
 
