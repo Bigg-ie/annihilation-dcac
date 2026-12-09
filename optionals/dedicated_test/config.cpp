@@ -16,6 +16,7 @@ class CfgFunctions {
             class checkWarMasters {};
             class checkSupport {};
             class checkDistricts {};
+            class checkReservations {};
         };
     };
 };
