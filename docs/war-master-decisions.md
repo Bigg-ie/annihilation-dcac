@@ -68,6 +68,8 @@ At T=120, one idle BLUFOR reserve is ready at West depot. Physical stock is 60, 
 
 ## Faction strategy and opening resources
 
+[Comparative doctrine assessment and Altis implementation in PR #40](https://github.com/Bigg-ie/annihilation-dcac/pull/40). The assessment compares each force's stated objectives, command arrangements, force generation, information, sustainment and civilian responsibilities. The implementation covers dated support reports, finite transport and the effect of outstanding obligations on the Gravia decision.
+
 Choose a **command profile** and an **opening force inventory** when creating a campaign. The profile describes which eligible commitments the commander prefers. The inventory describes which commitments the theater can actually support. Save both selections, their versions and the resolved opening quantities in the slot. Charge losses, fuel, replacements and travel through the same ledger for all sides. This lets a scenario portray an air-heavy U.S. expedition or a depleted one without changing what its commander values.
 
 | Preset | Research basis | Proposed behavior on Altis | Opening resources to represent |
