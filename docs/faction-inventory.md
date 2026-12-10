@@ -46,7 +46,7 @@ Treat each listed capability as a mapping candidate. Check magazines, crew compa
 
 ### JTF manned fixed-wing roster
 
-The JTF roster includes the A-10C, F-15E, F-15EX, F-16V, F-22, F-35, F/A-18E, and F/A-18F. The F-15E and F-15EX are distinct entries, as are the F/A-18E and F/A-18F. The F-35 subtype remains open. The inventory has confirmed Firewill classes for the A-10C, F-15EX, and F-22. Issue #15 will verify exact-variant classes and eligible fallbacks for the remaining entries. Record any missing variant as a roster gap.
+The JTF roster includes the A-10C, F-15E, F-15EX, F-16C, F-22, F-35, F/A-18E, and F/A-18F. The F-15E and F-15EX are distinct entries, as are the F/A-18E and F/A-18F. The F-35 subtype remains open. The inventory has confirmed Firewill classes for the A-10C, F-15EX, and F-22. Issue #15 will verify exact-variant classes and eligible fallbacks for the remaining entries. Record any missing variant as a roster gap.
 
 ### Firewill aircraft preference
 
@@ -83,7 +83,7 @@ A focused Windows dedicated-server probe with RHS, ACE and the listed aviation p
 | A-10C, F-15E, F-15EX, F-22 | Verified `FIR_A10C_Blank`, `FIR_F15E_Blank`, `FIR_F15EX_Blank`, and `FIR_F22_Blank3`. |
 | F/A-18E and F/A-18F | Both variants resolve from the installed Firewill Super Hornet pack (`1600297734`): `FIR_FA18E` and `FIR_FA18F_Blank`. The addon declares FIR AWS. |
 | F-35 | Two installed options resolved. Firewill `FIR_F35B_Standard` uses AWS, and USAF Fighters `USAF_F35A` provides the A model. The selected subtype remains open. |
-| F-16V | The installed Firewill aircraft is an F-16C. The exact F-16V Viper remains pending. Lordperal's Workshop F-16V requires Vehicle Interaction System and was absent from the installed preset. FIR AWS integration is unverified. [F-16V candidate](https://steamcommunity.com/sharedfiles/filedetails/?id=3392051103) |
+| F-16C | Use Firewill `FIR_F16C` from the installed F-16 Fighting Falcon pack (`366423278`) with FIR AWS. The class resolved in the dedicated-server probe. |
 | M224 60 mm | The ACE Workshop candidate was absent from the installed preset. Keep it optional pending assembly, firing and AI crew checks with the intended ACE settings. [M224 candidate](https://steamcommunity.com/workshop/filedetails/?id=2472780935) |
 
 ## Dedicated-server evidence
