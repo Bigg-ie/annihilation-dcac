@@ -56,12 +56,18 @@ Load the optional terrain survey addon in a dedicated survey profile. It writes 
 ```sqf
 [] spawn {
     private _inventory = call DCAC_Survey_fnc_inventory;
-    private _result = [_inventory] call DCAC_Survey_fnc_classify;
+    private _result = [_inventory, worldName, [], call DCAC_Survey_fnc_readRunways] call DCAC_Survey_fnc_classify;
     [_result select 0] call DCAC_Survey_fnc_showMarkers;
 };
 ```
 
 The first pass queries placed structures and a set of related terrain object categories. Named locations, road links and other object categories need separate collection. Nearby detections are grouped by their game-site role. Oil extraction uses a provisional 350-meter connection between related models, calibrated against Takistan. Provisional links are 250 m for mines, quarries and airfields, 180 m for industrial buildings, 140 m for lumber mills, 125 m for fuel storage, and 120 m for rail stations and warehouses. Other represented types use 80 m. A link joins neighboring structures, so a site can be wider than its link distance. These settings need map-specific author review. A compatible nearby depot or warehouse can be attached to the closest primary site. The candidate preserves its primary type, additional roles, and the evidence for each structure. Authored map overrides can split or merge candidates after review. Unmatched records include the model path, count and a sample position.
+
+## Airports and airfields
+
+Survey the primary and secondary instrument landing approaches authored in `CfgWorlds`. Each configured approach supplies an Airfield candidate even when the scanner sees no terminal. An exact airport model within 350 meters of the nearest approach or taxi point joins that airfield. Several CUP hangar and control-tower models also corroborate an approach when nearby. Distant military structures remain unmatched, and distinctive airport buildings still provide review candidates on maps with incomplete runway configuration.
+
+The approach position and taxi points are survey evidence. Scenario authors define aircraft spawn points and validate available services. Unconfigured runways without recognized buildings still need independent terrain review.
 
 ## Fuel scale and industrial parks
 

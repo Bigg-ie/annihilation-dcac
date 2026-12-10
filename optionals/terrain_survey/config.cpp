@@ -13,6 +13,7 @@ class CfgFunctions {
             file = "\z\dcac\addons\terrain_survey";
             class start { postInit = 1; };
             class inventory {};
+            class readRunways {};
             class classify {};
             class findIndustrialParks {};
             class showMarkers {};

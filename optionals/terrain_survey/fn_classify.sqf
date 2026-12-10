@@ -1,5 +1,5 @@
-// A model can label a review candidate. Campaign site IDs remain scenario-authored.
-params ["_models", ["_terrain", worldName], ["_majorFuelPositions", []]];
+// Terrain evidence labels review candidates. Campaign site IDs remain scenario-authored.
+params ["_models", ["_terrain", worldName], ["_majorFuelPositions", []], ["_runways", []]];
 private _rules = createHashMapFromArray [
     ["a3\structures_f\ind\airport\airport_tower_f.p3d", "airfield"],
     ["a3\structures_f\ind\airport\airport_center_f.p3d", "airfield"],
@@ -52,6 +52,19 @@ private _rejectedTanks = if (toLower _terrain == "chernarus") then {
 };
 private _unmatched = [];
 private _byKind = createHashMap;
+private _sites = _runways apply {
+    _x params ["_path", "_position", "_points", "_direction"];
+    ["airfield", _position, [[_path, _position]], ["airfield"], "", [_points, _direction]]
+};
+// These CUP structures can also occur in military compounds. They corroborate
+// a configured approach but cannot create an airfield on their own.
+private _airfieldSupportModels = [
+    "ca\buildings\hangar_2.p3d",
+    "ca\buildings\ss_hangar.p3d",
+    "ca\structures\mil\mil_controltower.p3d",
+    "ca\structures_e\mil\mil_controltower_ep1.p3d",
+    "ca\structures_e\mil\mil_hangar_ep1.p3d"
+];
 {
     private _path = _x;
     private _positions = _y;
@@ -68,6 +81,30 @@ private _byKind = createHashMap;
     };
     if (_positions isEqualTo []) then {continue};
     private _kind = _rules getOrDefault [_path, ""];
+    if (_runways isNotEqualTo [] && {_kind == "airfield" || {_path in _airfieldSupportModels}}) then {
+        _positions = +_positions;
+        _positions sort true;
+        _positions = _positions select {
+            private _position = _x;
+            private _nearest = -1;
+            private _limit = 350;
+            {
+                private _runwayIndex = _forEachIndex;
+                {
+                    private _distance = _position distance2D _x;
+                    if (_distance < _limit) then {
+                        _limit = _distance;
+                        _nearest = _runwayIndex;
+                    };
+                } forEach (_x select 2);
+            } forEach _runways;
+            if (_nearest < 0) then {true} else {
+                (_sites select _nearest select 2) pushBack [_path, _position];
+                false
+            }
+        };
+    };
+    if (_positions isEqualTo []) then {continue};
     if (_kind == "") then {
         private _ordered = +_positions;
         _ordered sort true;
@@ -86,6 +123,7 @@ private _byKind = createHashMap;
     };
 } forEach _models;
 _unmatched sort true;
+{(_x select 2) sort true} forEach _sites;
 
 // Link distances are provisional game-map survey settings in meters.
 private _linkDistances = createHashMapFromArray [
@@ -99,7 +137,6 @@ private _linkDistances = createHashMapFromArray [
     ["rail_station", 120],
     ["warehouse", 120]
 ];
-private _sites = [];
 private _kinds = keys _byKind;
 _kinds sort true;
 {
@@ -157,7 +194,7 @@ private _attached = [];
             if ((_primary select 0) != _primaryKind) then {continue};
             {
                 _x params ["_model", "_point"];
-                if ((_rules get _model) != _primaryKind) then {continue};
+                if ((_rules getOrDefault [_model, ""]) != _primaryKind) then {continue};
                 {
                     private _distance = _point distance2D (_x select 1);
                     if (_distance <= _limit && {_distance < _bestDistance}) then {
@@ -193,6 +230,6 @@ private _candidates = [];
             _tier = "major";
         };
     };
-    _site pushBack _tier;
+    _site set [4, _tier];
 } forEach _candidates;
 [[_candidates] call DCAC_Survey_fnc_findIndustrialParks, _unmatched]
