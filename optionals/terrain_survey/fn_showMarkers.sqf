@@ -2,11 +2,12 @@
 params ["_candidates"];
 if (!hasInterface) exitWith {};
 {deleteMarkerLocal _x} forEach (missionNamespace getVariable ["DCAC_surveyMarkers", []]);
-DCAC_surveyMarkers = _candidates apply {
+DCAC_surveyMarkers = [];
+{
     _x params ["_kind", "_position", "_evidence"];
     private _marker = createMarkerLocal [format ["dcac_survey_%1", _forEachIndex], _position];
     _marker setMarkerTypeLocal "mil_dot";
     _marker setMarkerColorLocal "ColorYellow";
     _marker setMarkerTextLocal format ["Review: %1 (%2)", _kind, count _evidence];
-    _marker
-};
+    DCAC_surveyMarkers pushBack _marker;
+} forEach _candidates;

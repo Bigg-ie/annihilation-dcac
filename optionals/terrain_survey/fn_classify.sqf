@@ -42,7 +42,8 @@ private _paths = keys _models;
 _paths sort true;
 {
     private _path = _x;
-    private _positions = _models get _path;
+    private _positions = +(_models get _path);
+    _positions sort true;
     private _kind = _rules getOrDefault [_path, ""];
     if (_kind == "") then {
         _unmatched pushBack [_path, count _positions, _positions select 0];

@@ -19,6 +19,12 @@ if (count _known != 3 || {count (_known select {(_x select 0) == "lumber_mill"})
     throw "exact model rules, separation of ambiguous models or grouping failed";
 };
 
+{
+    reverse _y;
+} forEach _checkModels;
+if (([_checkModels] call DCAC_Survey_fnc_classify) isNotEqualTo _checks) then {
+    throw "terrain candidates changed with enumeration order";
+};
 private _slot = DCAC_session get "slot";
 private _key = "DCAC_terrainSurvey_" + toLower worldName;
 private _record = profileNamespace getVariable [_key, []];
