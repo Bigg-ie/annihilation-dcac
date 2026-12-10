@@ -1,5 +1,5 @@
 // Attach remaining minor depots after industrial parks and other facilities take their share.
-params ["_sites", "_towns"];
+params ["_sites", "_towns", "_terrain"];
 if (_towns isEqualTo []) exitWith {_sites};
 private _settlements = _towns apply {+_x};
 {
@@ -18,6 +18,11 @@ private _standalone = [];
     };
     private _position = _x select 1;
     private _evidence = _x select 2;
+    // Altis audit stop 7 is the standalone station by the airport barracks.
+    if (toLower _terrain == "altis" && {_position distance2D [15297.2,17565.9] <= 5}) then {
+        _standalone pushBack _site;
+        continue;
+    };
     private _nearest = [];
     private _bestDistance = 1e9;
     {

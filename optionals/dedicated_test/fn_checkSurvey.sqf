@@ -56,6 +56,27 @@ if (_settledTiers isNotEqualTo ["", "minor"] ||
     throw "town fuel attachment, standalone depot, population or neutral landmark rules failed";
 };
 diag_log format ["[DCAC SURVEY TEST] PASS: %1 named %2 settlements, initial population and minor fuel attachment", count _towns, worldName];
+
+private _airportTown = ["town", [10541.9,14719], [["CfgWorlds/Ivanivokova/Names/Item53",[10541.9,14719]]], [], "",
+    ["Ivanivkova intl. Airport","village",[[10541.9,14719],94,94,0,false],120,[]]];
+private _baseTown = ["town", [11883.8,20826.5], [["CfgWorlds/Ivanivokova/Names/Item51",[11883.8,20826.5]]], [], "",
+    ["Military Storage Base","village",[[11883.8,20826.5],94,94,0,false],120,[]]];
+private _ivanModels = createHashMapFromArray [
+    ["a3\structures_f_exp\infrastructure\airports\airport_02_terminal_f.p3d", [[10535.9,14839]]],
+    ["ca\misc\fuel_tank_big.p3d", [[11792.1,20795.1]]]
+];
+private _ivanSites = ([_ivanModels, "Ivanivokova", [], [], [_airportTown,_baseTown]] call DCAC_Survey_fnc_classify) select 0;
+private _ivanOtherTerrain = ([_ivanModels, "Altis", [], [], [_airportTown,_baseTown]] call DCAC_Survey_fnc_classify) select 0;
+if ((_ivanSites apply {_x select 0}) isNotEqualTo ["airfield","fuel_depot"] ||
+    {count (_ivanSites select 0 select 2) != 2} || {count _ivanOtherTerrain != 3}) then {
+    throw "reviewed Ivanivkova airport or base correction failed";
+};
+if (worldName == "Altis" && {
+    (_candidates findIf {(_x select 0) == "fuel_depot" && {(_x select 1) distance2D [15297.2,17565.9] <= 5}}) < 0
+}) then {
+    throw "Gravia airport barracks fuel was not kept standalone";
+};
+diag_log "[DCAC SURVEY TEST] PASS: reviewed airport deduplication and barracks fuel separation";
 private _checkModels = createHashMapFromArray [
     ["ca\structures_e\ind\ind_oil_mine\ind_oil_pump_ep1.p3d", [[100,100],[380,100],[700,100],[1300,700]]],
     ["ca\structures_e\ind\ind_oil_mine\ind_oil_tower_ep1.p3d", [[410,120]]],

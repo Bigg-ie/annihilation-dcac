@@ -238,4 +238,5 @@ private _candidates = [];
     _site set [4, _tier];
 } forEach _candidates;
 private _industry = [_candidates] call DCAC_Survey_fnc_findIndustrialParks;
-[[_industry, _towns] call DCAC_Survey_fnc_mergeTownFuel, _unmatched]
+private _reviewed = [_industry, _towns, _terrain] call DCAC_Survey_fnc_reconcileSettlements;
+[(_reviewed + [_terrain]) call DCAC_Survey_fnc_mergeTownFuel, _unmatched]

@@ -75,6 +75,8 @@ Altis is the first large campaign terrain for settlement discovery. The survey r
 
 An unclaimed minor fuel depot joins the nearest eligible town when every mapped structure of the depot lies within that town's configured ellipse expanded by 125 meters. The town inherits the local fuel capability and retains the depot's position and evidence. Major depots, airfield or oil-field attachments, and Industrial Park facilities retain their existing roles. Exact fuel pump models qualify as local fuel evidence. Decorative gas-station signs and roofs remain unmatched. A verified CUP church model supplies a neutral civic landmark with no inherent capability.
 
+The Altis observer confirmed the station east of Gravia serves the area by the airport barracks. The survey keeps that specific station as standalone minor fuel. Ivanivkova's map names include a military base, military storage base, metal factory and international airport under the village type. The survey excludes the three military or industrial labels from the settlement list. The reviewed airport label joins the existing Airfield candidate as evidence, leaving one POI for the airport.
+
 ## Fuel scale and industrial parks
 
 Fuel storage defaults to **Minor fuel depot**. Gas stations and small tank groups use this tier. **Major fuel depot** is a reviewed designation for bulk storage serving large industry or oil production. Tank count alone never promotes a depot. The survey can accept reviewed major-depot positions, and requires corroborating nearby industrial or oil-production evidence before it applies the designation. There is currently no reviewed major depot in the bundled survey.

@@ -25,9 +25,10 @@ if (!isDedicated || {missionName == ""} || {worldSize <= 0}) exitWith {};
     {diag_log format ["[DCAC SURVEY] candidate %1", _x]} forEach _candidates;
     {diag_log format ["[DCAC SURVEY] unmatched %1", _x]} forEach _unmatched;
     private _parks = {(_x select 0) == "industrial_park"} count _candidates;
-    private _townFuel = {(_x select 0) == "town" && {"fuel_depot" in (_x select 3)}} count _candidates;
+    private _settlements = _candidates select {(_x select 0) == "town"};
+    private _townFuel = {"fuel_depot" in (_x select 3)} count _settlements;
     private _source = if (_cached) then {"cache"} else {["uncached scan","scan"] select _cacheable};
     DCAC_terrainSurvey = [_source, _models, _result];
     diag_log format ["[DCAC SURVEY] ready terrain=%1 source=%2 models=%3 candidates=%4 unmatched=%5 seconds=%6 parks=%7 runways=%8 towns=%9 townFuel=%10",
-        worldName, _source, count _models, count _candidates, count _unmatched, diag_tickTime - _started, _parks, count _runways, count _towns, _townFuel];
+        worldName, _source, count _models, count _candidates, count _unmatched, diag_tickTime - _started, _parks, count _runways, count _settlements, _townFuel];
 };
