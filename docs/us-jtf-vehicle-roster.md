@@ -48,10 +48,11 @@ An exact ACV remains a provider gap. The MTVR recovery candidate fills the roste
 | SOF rotary wing | MH-6M and AH-6M Little Bird; optional MH-47G and MH-60L DAP | RHS `RHS_MELB_MH6M`, `RHS_MELB_AH6M`; TF373 `TF373_SOAR_MH47G_EasyActions`; SOAR MH60 with Fix `SOAR_MH60L_DAP_RTD` |
 | Tactical and strategic airlift | C-130J Hercules and C-17 Globemaster III | RHS `RHS_C130J`, `RHS_C130J_Cargo`; optional USAF Utility `USAF_C130J`, `USAF_C17` |
 | Tanker and remotely piloted aircraft | KC-135, MQ-9 Reaper and RQ-4A Global Hawk | Optional USAF Utility `usaf_kc135`, `USAF_MQ9`, `USAF_RQ4A`. Verify refueling and sensor behavior before enabling those services. |
+| Air Force gunship | AC-130U Spooky II | Optional [USAF AC-130 Beta](https://steamcommunity.com/workshop/filedetails/?id=2226368165) (`2226368165`) with USAF Main (`2397360831`) and CBA. `USAF_AC130U` is a candidate for on-call close air support. Verify crew stations, AI flight and task completion before enabling it. |
 | Air Force manned fixed wing | A-10C, F-15E, F-15EX, F-16C and F-22 | Firewill `FIR_A10C_Blank`, `FIR_F15E_Blank`, `FIR_F15EX_Blank`, `FIR_F16C`, `FIR_F22_Blank3` |
 | Marine and Navy manned fixed wing | Marine F-35B; Navy F/A-18E and F/A-18F | Firewill `FIR_F35B_Standard`, `FIR_FA18E`, `FIR_FA18F_Blank` |
 
-Apply the agreed FIR AWS preference per airframe. Use an available RHS equivalent when one has been approved for that slot. An A-10A is a different variant from the selected A-10C and needs an explicit fallback label. EA-18G Growler and AC-130U gunship are config-discovered candidates in the local library for later approval. They are outside the approved fixed-wing list and the current probe.
+Apply the agreed FIR AWS preference per airframe. Use an available RHS equivalent when one has been approved for that slot. An A-10A is a different variant from the selected A-10C and needs an explicit fallback label. EA-18G Growler remains a config-discovered candidate outside the approved fixed-wing list. The AC-130U is an optional gunship candidate with its own provider and in-mission acceptance checks.
 
 ## SOF ground and maritime fleet
 
@@ -77,3 +78,5 @@ The original probe found that the RHS Mk23 MTVR is hidden (`scope = 0`) and the 
 The exploratory CUP-inclusive probe reported `15:41:03 "[DCAC INV DONE] checked=66 missing=0"` in `jtf-expanded-655238/arma3server_x64_2026-12-10_15-40-52.rpt`. All 66 checked classes reported public scope. The probe is config evidence. It did not spawn or operate the vehicles.
 
 The follow-up server loaded CBA, the four RHS packs, ACE and 3CB Factions. At 15:55:22, the RPT confirmed all 13 sampled 3CB vehicle classes at public scope and both 3CB provider patches loaded. The only two absent entries were the deliberately unloaded CUP AAV and MV-22 patch checks. Exact summary `[DCAC INV DONE] checked=17 missing=2`. RPT `jtf-3cb-expanded-caa8b3/arma3server_x64_2026-12-10_15-54-49.rpt`.
+
+A separate AC-130U config probe confirmed `USAF_AC130U` at public scope with CBA, RHS, ACE, USAF Main and USAF AC-130 Beta loaded. The server reported `16:02:26 "[DCAC INV DONE] checked=4 missing=0"` in `jtf-ac130-expanded-772bc0/arma3server_x64_2026-12-10_16-02-19.rpt`.
