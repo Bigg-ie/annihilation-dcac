@@ -5,11 +5,14 @@ if (_campaignId isEqualTo "") exitWith {throw "DCAC: campaign ID is required"};
 private _layout = [_terrain, _catalog] call DCAC_fnc_terrainLayout;
 private _locations = createHashMap;
 {
-    _x params ["_id", "_name", "_kind", "_owner", "_position", "_supply", "_capabilities"];
-    _locations set [_id, createHashMapFromArray [
+    _x params ["_id", "_name", "_kind", "_owner", "_position", "_supply", "_capabilities", ["_profile", createHashMap]];
+    private _location = createHashMapFromArray [
         ["name", _name], ["kind", _kind], ["owner", _owner], ["position", _position],
         ["supply", _supply], ["capabilities", _capabilities]
-    ]];
+    ];
+    if (count _profile > 0) then {_location set ["profile", _profile]};
+    if ("populationSeed" in _profile) then {_location set ["population", _profile get "populationSeed"]};
+    _locations set [_id, _location];
 } forEach (_layout get "sites");
 
 private _formation = {

@@ -83,4 +83,8 @@ Consider power substations, water treatment, communications sites and local oil 
 
 On Altis select **Expanded POI layout** under **Campaign sites** when opening a fresh slot. An existing slot resumes its saved layout. Use **Annihilation - Stratis campaign prototype** to test the second terrain. Alpha and Bravo are scoped to the selected terrain.
 
+The expanded Altis layout includes the reviewed Kavala, Aggelochori, Zaros, Lakka and Pyrgos settlements. They join the original Gravia site, which retains its existing ID and scenario position. Zaros, Lakka and Pyrgos carry a minor fuel service. Two reviewed stations and the Altis Airport Barracks are also campaign sites. The barracks owns its fuel service point across the road. These are authored records and can load without the optional survey addon.
+
+Fresh expanded slots persist the starting civilian population and service locations in their campaign state. Population updates and reputation effects are handled by the later civilian mechanics. The added road links describe abstract connections between the authored sites.
+
 The initial road and transfer links are abstract edges between site IDs. In this build they are visible to campaign code and persist with the scenario. Production, routing vehicles along terrain paths, capture rules and fortification placement are separate work.
