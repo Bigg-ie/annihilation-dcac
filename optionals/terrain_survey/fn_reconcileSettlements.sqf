@@ -2,16 +2,22 @@
 params ["_sites", "_towns", "_terrain"];
 if (toLower _terrain != "ivanivokova") exitWith {[_sites, _towns]};
 
-private _nonCivilian = createHashMapFromArray [
+private _installations = createHashMapFromArray [
     ["CfgWorlds/Ivanivokova/Names/Item50", "Plopka Base"],
-    ["CfgWorlds/Ivanivokova/Names/Item51", "Military Storage Base"],
-    ["CfgWorlds/Ivanivokova/Names/Item54", "Metal Factory"]
+    ["CfgWorlds/Ivanivokova/Names/Item51", "Military Storage Base"]
 ];
 private _settlements = [];
 {
     private _source = _x select 2 select 0 select 0;
     private _name = _x select 5 select 0;
-    if ((_nonCivilian getOrDefault [_source, ""]) == _name) then {continue};
+    if ((_installations getOrDefault [_source, ""]) == _name) then {
+        private _area = _x select 5 select 2;
+        private _squareMeters = pi * (_area select 1) * (_area select 2);
+        private _tier = ["minor", "major"] select (_squareMeters >= 100000);
+        _sites pushBack ["military_installation", _x select 1, _x select 2, [], "", [_name, _area, _squareMeters, _tier]];
+        continue;
+    };
+    if (_source == "CfgWorlds/Ivanivokova/Names/Item54" && {_name == "Metal Factory"}) then {continue};
     if (_source == "CfgWorlds/Ivanivokova/Names/Item53" && {_name == "Ivanivkova intl. Airport"}) then {
         private _position = _x select 1;
         private _evidence = _x select 2;

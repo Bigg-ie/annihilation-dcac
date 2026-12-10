@@ -13,6 +13,7 @@ Catalog and first adapter layout for [issue #11](https://github.com/Bigg-ie/anni
 | Storage | Fuel depot | Minor depots provide local fuel access. Major depots represent reviewed bulk industrial storage. | Fuel-storage evidence and reviewed scale |
 | Storage | Weapons depot | Stores and issues weapons and ammunition. | Mapped storage facility and storage capabilities |
 | Storage | General warehouse | Holds construction material, industrial inputs and relief cargo. | Mapped storage facility and storage capabilities |
+| Bases | Military Installation | Existing military compound with a Minor or Major footprint tier. Scenario-defined services and objectives can use its site ID. | Reviewed footprint and configured services |
 | Bases | Main operating base (MOB) | Player-selected main staging point for respawn, reinforcements and equipment. | Eligible starting regions, standard MOB footprint and template-relative spawn and service points |
 | Bases | Forward operating base (FOB) | Forward staging and resupply with fewer services than a MOB. | Authored spawn, parking and service points |
 | Bases | Combat outpost (COP) | Small persistent position for a local garrison and nearby missions. Can be built on suitable open ground. | Placement footprint and slope limits, garrison slots and access |

@@ -11,6 +11,11 @@ DCAC_surveyMarkers = [];
     private _label = ["Factory", _kind] select (_kind != "industrial");
     if (_kind == "airfield") then {_label = "Airfield"};
     if (_kind == "civic_landmark") then {_label = "Civic landmark"};
+    if (_kind == "military_installation") then {
+        private _details = _x select 5;
+        private _size = ["Minor", "Major"] select ((_details select 3) == "major");
+        _label = format ["%1 (%2 Military Installation)", _details select 0, _size];
+    };
     if (_kind == "town") then {
         _label = _x select 5 select 0;
         if ((_x select 4) == "minor") then {_label = _label + " (minor fuel)"};

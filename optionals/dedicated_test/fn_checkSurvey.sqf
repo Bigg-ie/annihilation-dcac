@@ -67,10 +67,20 @@ private _ivanModels = createHashMapFromArray [
 ];
 private _ivanSites = ([_ivanModels, "Ivanivokova", [], [], [_airportTown,_baseTown]] call DCAC_Survey_fnc_classify) select 0;
 private _ivanOtherTerrain = ([_ivanModels, "Altis", [], [], [_airportTown,_baseTown]] call DCAC_Survey_fnc_classify) select 0;
-if ((_ivanSites apply {_x select 0}) isNotEqualTo ["airfield","fuel_depot"] ||
-    {count (_ivanSites select 0 select 2) != 2} || {count _ivanOtherTerrain != 3}) then {
+if ((_ivanSites apply {_x select 0}) isNotEqualTo ["airfield","fuel_depot","military_installation"] ||
+    {count (_ivanSites select 0 select 2) != 2} || {count _ivanOtherTerrain != 3} ||
+    {(_ivanSites select 2 select 5 select 3) != "minor"} ||
+    {(_ivanSites select 2 select 3) isNotEqualTo []}) then {
     throw "reviewed Ivanivkova airport or base correction failed";
 };
+private _largeBaseTown = ["town", [21145.5,10828.2], [["CfgWorlds/Ivanivokova/Names/Item50",[21145.5,10828.2]]], [], "",
+    ["Plopka Base","village",[[21145.5,10828.2],300,110,0,false],120,[]]];
+private _largeBaseResult = ([createHashMap, "Ivanivokova", [], [], [_largeBaseTown]] call DCAC_Survey_fnc_classify) select 0;
+if (count _largeBaseResult != 1 || {(_largeBaseResult select 0 select 0) != "military_installation"} ||
+    {(_largeBaseResult select 0 select 5 select 3) != "major"}) then {
+    throw "major military installation footprint was not recognized";
+};
+diag_log "[DCAC SURVEY TEST] PASS: minor and major military installation footprint tiers";
 if (worldName == "Altis" && {
     (_candidates findIf {(_x select 0) == "fuel_depot" && {(_x select 1) distance2D [15297.2,17565.9] <= 5}}) < 0
 }) then {
