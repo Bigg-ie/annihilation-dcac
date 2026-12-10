@@ -44,11 +44,15 @@ Treat each listed capability as a mapping candidate. Check magazines, crew compa
 - **Optional joint aviation and base equipment.** The expanded load resolves the Firewill F-22 `1114015070`, F-15 `582478120` and A-10 `787892271` with FIR AWS `366425329`, the MQ-9 with USAF Main `2397360831` and Utility `2397376046`, the MH-47G with Task Force 373 `2993751324`, and the conditional LAV-AD with `3819773621`. The final pass also resolved classes from Drongos Artillery (`1675485070`) for `DRA_CRAM_01` and `DRA_Radar_01_F`, and SOAR MH60 (`3039710638`) with SOAR MH60 Fix (`3770440991`) for `SOAR_MH60L_DAP_RTD`. Assign this content at theater level when selected. Keep DLC conditions for kit variants.
 - **A3UE audit harness.** Antistasi Ultimate `3020755032` and the three template PBOs were used to inspect the source context. DCAC can implement independent role and capability data with class references. The A3UE loader, rebel economy and announcement code do not need to ship with DCAC.
 
+### JTF manned fixed-wing roster
+
+The JTF roster includes the A-10C, F-15E, F-15EX, F-16V, F-22, F-35, F/A-18E, and F/A-18F. The F-15E and F-15EX are distinct entries, as are the F/A-18E and F/A-18F. The F-35 subtype remains open. The inventory has confirmed Firewill classes for the A-10C, F-15EX, and F-22. Issue #15 will verify exact-variant classes and eligible fallbacks for the remaining entries. Record any missing variant as a roster gap.
+
 ### Firewill aircraft preference
 
 For each U.S. aircraft with a Firewill equivalent, select the Firewill class when FIR AWS and the matching aircraft pack are loaded and the aircraft class resolves. Use Firewill's AWS pylon editor for those aircraft. If any requirement is missing, keep the RHS class for that aircraft slot. Detect support per airframe so a partial installation can use both providers.
 
-The first mapped replacement is `RHS_A10` → `FIR_A10C_Blank`. The audit also resolved `FIR_F15EX_Blank` and `FIR_F22_Blank3`. Those are candidates for their own aviation slots. Keep provider selection separate from aircraft counts and role assignments so a substitution cannot add a second aircraft to the roster.
+The first mapped replacement is `RHS_A10` → `FIR_A10C_Blank`. The audit also resolved `FIR_F15EX_Blank` and `FIR_F22_Blank3`. Those map to the F-15EX and F-22 slots. Keep provider selection separate from aircraft counts and role assignments so a substitution cannot add a second aircraft to the roster.
 
 ## Distribution decision
 
