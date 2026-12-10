@@ -31,6 +31,49 @@ if (count _known != 4 || {_field isEqualTo []} ||
 if (([_checkModels] call DCAC_Survey_fnc_classify) isNotEqualTo _checks) then {
     throw "terrain candidates changed with enumeration order";
 };
+// Match two differently named structures in one industry, even past 80 m.
+// Leave the next compound, beyond that industry's link distance, separate.
+private _industryCases = [
+    ["lumber_mill", "ca\structures\ind_sawmill\ind_sawmill.p3d", "dbe1\models_dbe1\pila\pila.p3d", 120],
+    ["mine", "ca\structures_e\ind\ind_coltan_mine\ind_coltan_main_ep1.p3d",
+        "a3\structures_f_enoch\industrial\mines\mine_01_warehouse_f.p3d", 200],
+    ["quarry", "ca\structures\ind_quarry\ind_quarry.p3d", "ca\structures\ind_quarry\ind_quarry.p3d", 200],
+    ["industrial", "a3\structures_f\ind\factory\factory_main_f.p3d",
+        "a3\structures_f_enoch\industrial\houses\factory_02_f.p3d", 150],
+    ["rail_station", "ca\structures\rail\rail_station_big\rail_station_big.p3d",
+        "a3\structures_f_enoch\infrastructure\railways\rail_station_big_f.p3d", 100],
+    ["airfield", "a3\structures_f\ind\airport\airport_tower_f.p3d",
+        "a3\structures_f_exp\infrastructure\airports\airport_01_terminal_f.p3d", 200],
+    ["warehouse", "a3\structures_f_exp\industrial\port\warehouse_01_f.p3d",
+        "a3\structures_f_exp\industrial\port\warehouse_02_f.p3d", 100]
+];
+{
+    _x params ["_kind", "_first", "_second", "_gap"];
+    private _models = createHashMapFromArray [[_first, [[0,0]]]];
+    private _positions = _models getOrDefault [_second, []];
+    _positions append [[_gap,0],[_gap + 275,0]];
+    _models set [_second, _positions];
+    private _sites = ([_models] call DCAC_Survey_fnc_classify) select 0;
+    private _counts = _sites apply {count (_x select 2)};
+    _counts sort true;
+    if (_counts isNotEqualTo [1,2] ||
+        {(_sites findIf {(_x select 0) != _kind}) >= 0}) then {
+        throw format ["%1 structures did not produce one compound and one separate site", _kind];
+    };
+} forEach _industryCases;
+
+private _factorySites = ([
+    createHashMapFromArray [
+        ["a3\structures_f\ind\factory\factory_main_f.p3d", [[0,0],[220,0]]],
+        ["a3\structures_f_exp\industrial\port\warehouse_01_f.p3d", [[115,0]]]
+    ]
+] call DCAC_Survey_fnc_classify) select 0;
+if (count _factorySites != 2 ||
+    {count (_factorySites select {(_x select 3) isEqualTo ["industrial", "warehouse"]}) != 1}) then {
+    throw "shared warehouse incorrectly bridges primary industries";
+};
+diag_log "[DCAC SURVEY TEST] PASS: seven industry groups and warehouse attachment without bridging";
+
 private _slot = DCAC_session get "slot";
 private _key = "DCAC_terrainSurvey_" + toLower worldName;
 private _record = profileNamespace getVariable [_key, []];

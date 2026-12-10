@@ -54,6 +54,17 @@ private _byKind = createHashMap;
 } forEach _models;
 _unmatched sort true;
 
+// Link distances are provisional game-map survey settings in meters.
+private _linkDistances = createHashMapFromArray [
+    ["airfield", 250],
+    ["industrial", 180],
+    ["lumber_mill", 140],
+    ["mine", 250],
+    ["oil_extraction", 350],
+    ["quarry", 250],
+    ["rail_station", 120],
+    ["warehouse", 120]
+];
 private _sites = [];
 private _kinds = keys _byKind;
 _kinds sort true;
@@ -61,7 +72,7 @@ _kinds sort true;
     private _kind = _x;
     private _remaining = _byKind get _kind;
     _remaining sort true;
-    private _linkDistance = [80, 350] select (_kind == "oil_extraction");
+    private _linkDistance = _linkDistances getOrDefault [_kind, 80];
     while {_remaining isNotEqualTo []} do {
         private _group = [_remaining deleteAt 0];
         // Each object in the group can connect another object of the same type.
@@ -93,7 +104,7 @@ _kinds sort true;
 // own structures for the distance so an attached warehouse cannot bridge two sites.
 private _supportRules = createHashMapFromArray [
     ["fuel_depot", [["oil_extraction", 175], ["airfield", 125]]],
-    ["warehouse", [["industrial", 125], ["mine", 125], ["quarry", 125], ["rail_station", 125], ["airfield", 125]]],
+    ["warehouse", [["industrial", 125], ["lumber_mill", 125], ["mine", 125], ["quarry", 125], ["oil_extraction", 125], ["rail_station", 125], ["airfield", 125]]],
     ["weapons_depot", [["airfield", 125]]]
 ];
 private _attached = [];
