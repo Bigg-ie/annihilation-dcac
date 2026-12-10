@@ -4,20 +4,20 @@ Catalog and first adapter layout for [issue #11](https://github.com/Bigg-ie/anni
 
 | Category | Location | Campaign purpose | Terrain data |
 | --- | --- | --- | --- |
-| Resources | Mineral mine | Supplies industrial raw materials. | Resource type, loading point, freight access |
-| Resources | Lumber mill | Supplies construction and reconstruction materials. | Material output, loading point, freight access |
-| Resources | Farm | Supplies food for civilian relief or sustainment when those mechanics use it. | Product type, collection point, service area if needed |
-| Industry | Oil refinery | Converts crude or a scenario-specified feedstock into usable fuel. | Industrial site, loading point, freight access |
-| Industry | Factory | Produces or repairs equipment according to its configured capabilities. | Production capability tags, loading and equipment exit points |
-| Storage | Fuel depot | Stores and distributes fuel. | Storage capability, loading point |
-| Storage | Weapons depot | Stores and issues weapons and ammunition. | Storage capabilities, loading point |
-| Storage | General warehouse | Holds construction material, industrial inputs and relief cargo. | Storage capabilities, loading point |
-| Bases | Main operating base (MOB) | Main staging point for respawn, reinforcements and equipment. | Staging area and authored spawn, parking and service points |
+| Resources | Mineral mine | Supplies industrial raw materials. | Mapped extraction site and material type |
+| Resources | Lumber mill | Supplies construction and reconstruction materials. | Mapped sawmill or timber-processing site and material output |
+| Resources | Farm | Supplies food for civilian relief or sustainment when those mechanics use it. | Farm footprint and product type |
+| Industry | Oil refinery | Converts crude or a scenario-specified feedstock into usable fuel. | Mapped refinery site and configured feedstock |
+| Industry | Factory | Produces or repairs equipment according to its configured capabilities. | Mapped industrial site and production capability tags |
+| Storage | Fuel depot | Stores and distributes fuel. | Fuel-storage structure within the site |
+| Storage | Weapons depot | Stores and issues weapons and ammunition. | Mapped storage facility and storage capabilities |
+| Storage | General warehouse | Holds construction material, industrial inputs and relief cargo. | Mapped storage facility and storage capabilities |
+| Bases | Main operating base (MOB) | Player-selected main staging point for respawn, reinforcements and equipment. | Eligible starting regions, standard MOB footprint and template-relative spawn and service points |
 | Bases | Forward operating base (FOB) | Forward staging and resupply with fewer services than a MOB. | Authored spawn, parking and service points |
 | Bases | Combat outpost (COP) | Small persistent position for a local garrison and nearby missions. Can be built on suitable open ground. | Placement footprint and slope limits, garrison slots and access |
 | Bases | Patrol base (PB) | Temporary patrol position with limited capacity. Can be built on suitable open ground. | Placement footprint and slope limits, access |
 | Aviation | Forward arming and refueling point (FARP) | Small forward aircraft service point with finite stock. | Landing and service points, supported aircraft categories |
-| Aviation | Airport or airfield | Supports aircraft basing and cargo. Expose available services per airfield. | Runway or landing area, parking, cargo and service points |
+| Aviation | Airport or airfield | Supports aircraft basing and cargo. Expose available services per airfield. | Airfield boundary and virtual garage aircraft spawn positions |
 | Civilian | Town, large town or city | Settlement with local civilian standing, aid demand and reconstruction. Use one type with a size tier. | District boundary, size tier, connected services |
 | Civilian | Hospital or clinic | Optional civilian care, aid and recovery location. May be part of a settlement. | Treatment capability, service point and associated settlement |
 | Logistics | Port or ferry terminal | Optional cargo transfer between land and sea, or entry point for imports. | Waterfront transfer point, road access and supported connections |
@@ -26,12 +26,26 @@ Catalog and first adapter layout for [issue #11](https://github.com/Bigg-ie/anni
 | Logistics | Bridge or other route crossing | Route feature whose availability can affect travel and freight. | Link ID, path geometry and associated crossing |
 | Logistics | Railway | Abstract freight route with capacity and travel time. Stations and terminals are the locations on that route. | Endpoints, corridor geometry and route mode |
 
+## Identifying sites on a terrain
+
+[Verified vanilla and CUP model names, candidate rules and custom map coverage](poi-discovery-research.md).
+
+The adapter currently loads authored site records. It does not scan the terrain during mission startup. The production authoring workflow can use a separate discovery pass to help review new maps:
+
+- Start with named locations and verified terrain object or model identifiers. Group nearby objects into one site candidate. Use distinctive evidence for the type, such as sawmill assets for a lumber mill or a qualifying tank structure for a fuel depot. Generic industrial buildings and terrain shape alone can flag a site for review.
+- Report each candidate's coordinates, supporting evidence and possible types. Leave ambiguous candidates unclassified, and let the scenario author confirm, relabel or dismiss them. A map's reviewed site record wins over any later discovery result.
+- Compare the candidate report with an independent editor or map survey for each terrain. Track confirmed sites the scan missed, false candidates and duplicate detections. A missed site can be added directly to the authored catalog. Keep the reviewed site IDs stable for named saves.
+
+The planned discovery pass runs on the first boot of each terrain revision and caches the result in the dedicated server profile. Fresh campaigns reuse that layout and initialize their own state. See [first-boot terrain cache](poi-discovery-research.md#first-boot-terrain-cache).
+
 ## Terrain adapter
 
-- Use stable scenario-scoped IDs for sites, objectives, connectors and spawn points. Define a display name, type, position or boundary, capability tags and named points such as parking, loading or landing. A settlement and its hospital can share a footprint while retaining separate IDs.
+- Use stable scenario-scoped IDs for sites, objectives, connectors and spawn points. Define a display name, type, position or boundary and capability tags. Add named points only where a game mechanic needs them, such as virtual garage aircraft spawns. Abstract freight uses site IDs. A settlement and its hospital can share a footprint while retaining separate IDs.
 - Give a site multiple capabilities where appropriate. A MOB can contain a fuel depot and an airfield. Use separate records when independent ownership, inventory or repair matters. Put starting control and inventories in scenario configuration and current values in the named save.
 - Define route endpoints, mode and authored paths separately from sites. Record any bridges or terminals a route depends on. #17 owns freight capacity, stock and lead times. #20 owns capture and victory effects. #31 owns damage and repair. The adapter supplies layout and starting conditions for those systems.
 - Keep objectives separate from POI types. A scenario may designate a site, district or crossing as an objective through its existing ID.
+
+The [player-placed MOB design](mob-placement.md) defines a separate campaign setup step using the starting control regions and a standard layout.
 
 ## Terrain placement for COPs and PBs
 

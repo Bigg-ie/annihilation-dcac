@@ -22,6 +22,7 @@ class CfgFunctions {
             class checkSlots {};
             class checkDistrictSlot {};
             class checkTerrainSlot {};
+            class checkSurvey {};
         };
     };
 };
