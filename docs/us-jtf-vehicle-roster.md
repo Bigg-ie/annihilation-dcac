@@ -58,6 +58,12 @@ Apply the agreed FIR AWS preference per airframe. Use an available RHS equivalen
 | Amphibious support | LCU 1600 and Wasp-class LHD | Optional CUP `CUP_B_LCU1600_USMC`, `CUP_B_LHD_WASP_USMC_Empty`. Test embarked cargo and deck interactions before granting a sea transport service. |
 | Offshore sites | USS Freedom and USS Liberty | Base game `Land_Carrier_01_base_F`, `Land_Destroyer_01_base_F`. Both are static ship assets. Campaign carrier movement and damage belong to #47. |
 
+## CUP compatibility requirement
+
+CUP vehicles in this inventory are candidates for an opt-in pack. The RHS baseline can run without CUP. Before adding a CUP vehicle, patch that class in a separate Annihilation compatibility addon that loads after RHS and CUP. Tune its in-game armor and hitpoint response against comparable RHS vehicles. For armed vehicles, also check their ammunition effects on RHS targets.
+
+Require dedicated-server tests with the intended RHS, CUP and ACE preset before enabling a patched class. Check hull and relevant subsystem damage, disable and destruction behavior, and that the patch leaves stock RHS classes unaffected. Check that the baseline still starts when CUP and the compatibility addon are absent. The 66-class probe established class availability and public scope only.
+
 ## Verification and remaining gates
 
 The isolated Windows server loaded RHS with ACE and the optional CUP, USAF, SOAR and LAV-AD providers for the vehicle probe. Separate testing already verified the selected Firewill class names. Config resolution establishes availability and public scope. Ship placement, AI unit movement, transport and service behavior, pylon editing, procurement, locality and save/reload require their own tests on the implemented roster.
