@@ -19,6 +19,8 @@ This first roster pass expands the conventional joint task force beyond the A3UE
 
 ## Marine ground and amphibious fleet
 
+Use RHS for the Marine M-ATV and HIMARS. RHS also contains an M1A1 FEP Abrams class (`rhsusf_m1a1fep_wd`), available for scenarios that call for that variant. The installed RHS packs were checked for Osprey, AAV and LAV-25 definitions. The resolved providers for those slots are in the table.
+
 | Function | Platform | Class or provider |
 | --- | --- | --- |
 | Protected mobility | M1240A1 M-ATV, unarmed and M2 | RHS `rhsusf_m1240a1_usmc_wd`, `rhsusf_m1240a1_m2_usmc_wd` |
@@ -26,7 +28,7 @@ This first roster pass expands the conventional joint task force beyond the A3UE
 | Light armor and command | LAV-25 and LAV command variant | Optional CUP Vehicles `CUP_B_LAV25_USMC`, `CUP_B_LAV25_HQ_USMC` |
 | Amphibious personnel transport | AAVP7A1 | Optional CUP Vehicles `CUP_B_AAV_USMC`. Verify AI water entry, shore exit and crew positions. |
 | Marine sustainment | Mk23 MTVR family | Optional CUP Vehicles `CUP_B_MTVR_USMC`, `CUP_B_MTVR_Ammo_USMC`, `CUP_B_MTVR_Refuel_USMC`, `CUP_B_MTVR_Repair_USMC`. FMTV and HEMTT cover the same logistics roles in the baseline fleet. |
-| Mobile air defense | LAV-AD | Optional MDE `LAVAD_B_LAV_AD`. Keep as a selectable scenario asset. |
+| Mobile air defense | LAV-AD | Prefer the installed [MDE LAV-AD](https://steamcommunity.com/sharedfiles/filedetails/?id=3819773621) when loaded. Its public class `LAVAD_B_LAV_AD` resolved in the dedicated-server probe. |
 
 The vehicle list leaves an exact ACV and dedicated recovery vehicle as open provider searches. A repair truck can cover in-game field repair. Towing and recovery need their own verification before assigning those capabilities.
 
