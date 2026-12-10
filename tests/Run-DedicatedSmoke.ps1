@@ -7,6 +7,8 @@ param(
     [ValidateRange(0, 2)][int]$TheaterPreset = 0,
     [switch]$DistrictPlanner,
     [switch]$DistrictSlot,
+    [ValidateSet('Altis', 'Stratis')][string]$Terrain = 'Altis',
+    [switch]$TerrainSlots,
     [switch]$CommandPrototype,
     [switch]$GraviaEngagement,
     [switch]$CampaignSlots,
@@ -26,7 +28,9 @@ if ($DistrictSlot) {
     if ($PSBoundParameters.ContainsKey('TheaterPreset') -and $TheaterPreset -ne 1) { throw 'The district slot fixture requires theater preset 1.' }
     $TheaterPreset = 1
 }
-$commandMode = if ($DistrictSlot) { 2 } elseif ($CampaignSlots) { 0 } elseif ($GraviaEngagement) { 3 } elseif ($CommandPrototype) { 2 } else { 1 }
+if ($Terrain -eq 'Stratis' -and !$TerrainSlots) { throw 'Use -TerrainSlots for the Stratis fixture.' }
+$template = if ($Terrain -eq 'Altis') { 'DCAC_Front.Altis' } else { 'DCAC_Stratis.Stratis' }
+$commandMode = if ($DistrictSlot) { 2 } elseif ($CampaignSlots -or $TerrainSlots) { 0 } elseif ($GraviaEngagement) { 3 } elseif ($CommandPrototype) { 2 } else { 1 }
 New-Item -ItemType Directory -Path $profile -Force | Out-Null
 function Invoke-SmokeStage([int]$Slot, [string]$Expected) {
     $previousReports = @(Get-ChildItem -LiteralPath $profile -Recurse -Filter '*.rpt' -File | ForEach-Object FullName)
@@ -36,9 +40,9 @@ password = "$([guid]::NewGuid().ToString('N'))";
 persistent = 1;
 class Missions {
     class Front {
-        template = "DCAC_Front.Altis";
+        template = "$template";
         difficulty = "Regular";
-        class Params { DCAC_CommandMode = $commandMode; DCAC_CampaignSlot = $Slot; DCAC_TheaterPreset = $TheaterPreset; DCAC_DistrictPlanner = $([int]($DistrictPlanner -or $DistrictSlot)); };
+        class Params { DCAC_CommandMode = $commandMode; DCAC_CampaignSlot = $Slot; DCAC_SiteLayout = $([int]$TerrainSlots.IsPresent); DCAC_TheaterPreset = $TheaterPreset; DCAC_DistrictPlanner = $([int]($DistrictPlanner -or $DistrictSlot)); };
     };
 };
 "@ | Set-Content -LiteralPath $config -Encoding ASCII
@@ -77,7 +81,11 @@ class Missions {
     }
 }
 
-if ($DistrictSlot) {
+if ($TerrainSlots) {
+    Invoke-SmokeStage 1 "[DCAC TERRAIN] PASS: $Terrain Alpha saved 23"
+    Invoke-SmokeStage 2 "[DCAC TERRAIN] PASS: $Terrain Bravo isolated"
+    Invoke-SmokeStage 1 "[DCAC TERRAIN] PASS: $Terrain Alpha restored 23"
+} elseif ($DistrictSlot) {
     Invoke-SmokeStage 1 '[DCAC HANDOFF] PASS: reserved'
     Invoke-SmokeStage 1 '[DCAC HANDOFF] PASS: dispatched'
     Invoke-SmokeStage 1 '[DCAC HANDOFF] PASS: arrived'

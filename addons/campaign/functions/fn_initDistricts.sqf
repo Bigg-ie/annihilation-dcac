@@ -1,13 +1,15 @@
 // Scenario-owned district service exercise. Each side has separate evidence and credits.
 params ["_state"];
 if ("districtPlans" in _state) exitWith {};
+private _districts = ([_state get "terrain"] call DCAC_fnc_terrainLayout) get "districts";
+if (_districts isEqualTo []) exitWith {};
 private _locations = _state get "locations";
 {
     _x params ["_id", "_name", "_position"];
     _locations set [_id, createHashMapFromArray [
         ["name", _name], ["kind", "town"], ["owner", ""], ["position", _position], ["supply", 0]
     ]];
-} forEach [["athira","Athira",[13950,18700]], ["telos","Telos",[16250,17250]]];
+} forEach _districts;
 
 // Each plan needs its first district and one of its successors. Stable IDs break ties.
 _state set ["districtPlans", [

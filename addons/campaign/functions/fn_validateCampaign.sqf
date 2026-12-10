@@ -1,6 +1,6 @@
-params ["_state", "_slot", "_mode"];
+params ["_state", "_slot", "_mode", ["_terrain", "Altis"]];
 if !(_mode in [0, 1, 2, 3] && {(_state getOrDefault ["schemaVersion", 0]) isEqualTo 1}) exitWith {false};
-if ((_state getOrDefault ["id", ""]) != _slot || {(_state getOrDefault ["terrain", ""]) != "Altis"}) exitWith {false};
+if ((_state getOrDefault ["id", ""]) != _slot || {(_state getOrDefault ["terrain", ""]) != _terrain}) exitWith {false};
 private _clock = _state getOrDefault ["clock", -1];
 if !(_clock isEqualType 0 && {_clock >= 0} && {floor _clock == _clock}) exitWith {false};
 private _locations = _state getOrDefault ["locations", false];

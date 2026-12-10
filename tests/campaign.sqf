@@ -1,5 +1,7 @@
 // Runs the actual campaign functions, independently of the game clock and editor.
 DCAC_fnc_newAltisFront = compile preprocessFileLineNumbers "addons/campaign/functions/fn_newAltisFront.sqf";
+DCAC_fnc_newFront = compile preprocessFileLineNumbers "addons/campaign/functions/fn_newFront.sqf";
+DCAC_fnc_terrainLayout = compile preprocessFileLineNumbers "addons/campaign/functions/fn_terrainLayout.sqf";
 DCAC_fnc_scheduleMove = compile preprocessFileLineNumbers "addons/campaign/functions/fn_scheduleMove.sqf";
 DCAC_fnc_queueArrival = compile preprocessFileLineNumbers "addons/campaign/functions/fn_queueArrival.sqf";
 DCAC_fnc_districtBudget = compile preprocessFileLineNumbers "addons/campaign/functions/fn_districtBudget.sqf";

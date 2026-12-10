@@ -21,6 +21,7 @@ class CfgFunctions {
             class checkEngagement {};
             class checkSlots {};
             class checkDistrictSlot {};
+            class checkTerrainSlot {};
         };
     };
 };
