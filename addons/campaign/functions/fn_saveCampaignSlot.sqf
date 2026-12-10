@@ -2,7 +2,7 @@
 params ["_state", "_session"];
 private _slot = _session get "slot";
 private _mode = _session get "mode";
-if !([_state, _slot, _mode] call DCAC_fnc_validateCampaign) exitWith {
+if !([_state, _slot, _mode, _session getOrDefault ["terrain", "Altis"]] call DCAC_fnc_validateCampaign) exitWith {
     diag_log format ["[DCAC SAVE] %1 rejected invalid campaign snapshot", _slot];
     false
 };

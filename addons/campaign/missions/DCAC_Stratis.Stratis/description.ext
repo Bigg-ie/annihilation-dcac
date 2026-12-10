@@ -1,0 +1,26 @@
+onLoadName = "Annihilation - Stratis campaign prototype";
+onLoadMission = "Observe the reserves between Stratis airfield and Agia Marina.";
+disabledAI = 1;
+respawn = 3;
+respawnDelay = 3;
+
+class Params {
+    class DCAC_CampaignSlot {
+        title = "Dedicated campaign save";
+        values[] = {0, 1, 2};
+        texts[] = {"Temporary (no save)", "Stratis Alpha", "Stratis Bravo"};
+        default = 0;
+    };
+    class DCAC_CommandMode {
+        title = "Campaign command";
+        values[] = {0, 1};
+        texts[] = {"Clock regression (one reserve)", "Two War Masters"};
+        default = 1;
+    };
+};
+
+class Header {
+    gameType = "Coop";
+    minPlayers = 1;
+    maxPlayers = 5;
+};

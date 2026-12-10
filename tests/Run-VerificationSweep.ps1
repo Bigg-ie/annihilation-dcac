@@ -70,6 +70,8 @@ $record = [ordered]@{
 Write-Host "Sweep record: $recordPath"
 # Restart cases need the complete sequence from one fresh profile.
 $additional = [ordered]@{
+    'terrain-altis' = @{ TerrainSlots = $true }
+    'terrain-stratis' = @{ TerrainSlots = $true; Terrain = 'Stratis' }
     'district-handoff' = @{ DistrictSlot = $true; TheaterPreset = 1 }
     'command-map' = @{ CommandPrototype = $true }
     'gravia-engagement' = @{ GraviaEngagement = $true }
@@ -92,7 +94,7 @@ foreach ($name in $additional.Keys) {
         $result.error = $_.Exception.Message
     }
     $result.reports = @(Get-ChildItem -LiteralPath $caseRoot -Recurse -Filter '*.rpt' -File -ErrorAction SilentlyContinue | ForEach-Object {
-        [pscustomobject]@{ rpt = $_.FullName; lines = @(Select-String -LiteralPath $_.FullName -Pattern '\[DCAC (?:TEST|HANDOFF|SLOT TEST|STORAGE)\] (?:PASS|FAIL|STAGED|DETECTED):' | ForEach-Object Line) }
+        [pscustomobject]@{ rpt = $_.FullName; lines = @(Select-String -LiteralPath $_.FullName -Pattern '\[DCAC (?:TEST|HANDOFF|SLOT TEST|STORAGE|TERRAIN)\] (?:PASS|FAIL|STAGED|DETECTED):' | ForEach-Object Line) }
     })
     $record.results += [pscustomobject]$result
     $record | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $recordPath -Encoding UTF8

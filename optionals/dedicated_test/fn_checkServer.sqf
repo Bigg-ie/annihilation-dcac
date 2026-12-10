@@ -6,6 +6,9 @@ if (!isDedicated) exitWith {};
         private _deadline = diag_tickTime + 90;
         waitUntil {uiSleep 0.25; !isNil "DCAC_campaign" || {diag_tickTime >= _deadline}};
         if (isNil "DCAC_campaign") then {throw "campaign initialization timed out"};
+        if (DCAC_campaign getOrDefault ["siteCatalog", false]) exitWith {
+            call DCAC_Test_fnc_checkTerrainSlot;
+        };
         if (toLower worldName != "altis") then {throw "expected Altis"};
         if ((DCAC_session get "slot") != "") exitWith {
             if ("districtOffices" in DCAC_campaign) then {call DCAC_Test_fnc_checkDistrictSlot} else {call DCAC_Test_fnc_checkSlots};

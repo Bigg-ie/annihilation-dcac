@@ -1,5 +1,5 @@
 // Open only the selected slot. Keep the checkpoint separate from the running state.
-params ["_slot", "_mode"];
+params ["_slot", "_mode", ["_terrain", "Altis"]];
 private _key = "DCAC_slot_" + _slot;
 private _saved = missionProfileNamespace getVariable [_key, []];
 if (_saved isEqualTo []) exitWith {
@@ -25,7 +25,7 @@ private _rejected = false;
         else {_rejected = true};
         continue;
     };
-    if !([_state, _slot, _savedMode] call DCAC_fnc_validateCampaign) then {_rejected = true; continue};
+    if !([_state, _slot, _savedMode, _terrain] call DCAC_fnc_validateCampaign) then {_rejected = true; continue};
     if (_generation > (_best param [1, 0])) then {_best = _x};
 } forEach _saved;
 if (_blocked > 0 && {_blocked >= (_best param [1, 0])}) exitWith {["unsupported version", []]};

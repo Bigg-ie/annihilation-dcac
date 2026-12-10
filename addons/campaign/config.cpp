@@ -1,7 +1,7 @@
 class CfgPatches {
     class DCAC_Campaign {
         requiredVersion = 2.10;
-        requiredAddons[] = {"A3_Characters_F_BLUFOR", "A3_Characters_F_OPFOR", "A3_Air_F_Heli_Light_01", "A3_Map_Altis"};
+        requiredAddons[] = {"A3_Characters_F_BLUFOR", "A3_Characters_F_OPFOR", "A3_Air_F_Heli_Light_01", "A3_Map_Altis", "A3_Map_Stratis"};
         units[] = {};
         weapons[] = {};
     };
@@ -12,6 +12,9 @@ class CfgFunctions {
         class Campaign {
             file = "\z\dcac\addons\campaign\functions";
             class newAltisFront {};
+            class newFront {};
+            class terrainLayout {};
+            class initFrontServer {};
             class scheduleMove {};
             class queueArrival {};
             class districtBudget {};
@@ -49,6 +52,10 @@ class CfgFunctions {
 
 class CfgMissions {
     class MPMissions {
+        class DCAC_Stratis {
+            briefingName = "Annihilation - Stratis campaign prototype";
+            directory = "z\dcac\addons\campaign\missions\DCAC_Stratis.Stratis";
+        };
         class DCAC_Front {
             briefingName = "Annihilation - Altis campaign prototype";
             directory = "z\dcac\addons\campaign\missions\DCAC_Front.Altis";
