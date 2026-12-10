@@ -11,11 +11,11 @@ param(
 $ErrorActionPreference = 'Stop'
 $mod = (Resolve-Path -LiteralPath $ModPath).Path
 $server = (Resolve-Path -LiteralPath $ServerExe).Path
-$files = foreach ($relative in @('addons/dcac_campaign.pbo', 'optionals/@dcac_dedicated_test/addons/dcac_dedicated_test.pbo', 'optionals/@dcac_storage_probe/addons/dcac_storage_probe.pbo')) {
+$files = foreach ($relative in @('addons/dcac_campaign.pbo', 'optionals/@dcac_dedicated_test/addons/dcac_dedicated_test.pbo', 'optionals/@dcac_storage_probe/addons/dcac_storage_probe.pbo', 'optionals/@dcac_terrain_survey/addons/dcac_terrain_survey.pbo')) {
     $pbo = Get-Item -LiteralPath (Join-Path $mod $relative)
     $signatures = @(Get-ChildItem -LiteralPath $pbo.DirectoryName -Filter ($pbo.Name + '.*.bisign') -File)
     if ($signatures.Count -ne 1) { throw "Expected one release signature for $relative" }
-    $match = [regex]::Match($signatures[0].Name, '\.dcac_(?<build>[^_.]+\.[^_.]+\.[^_.]+)(?:_dcac_(?:dedicated_test|storage_probe))?\.bisign$')
+    $match = [regex]::Match($signatures[0].Name, '\.dcac_(?<build>[^_.]+\.[^_.]+\.[^_.]+)(?:_dcac_(?:dedicated_test|storage_probe|terrain_survey))?\.bisign$')
     if (!$match.Success) { throw "Could not identify build from $($signatures[0].Name)" }
     [pscustomobject]@{
         path = $relative
@@ -70,6 +70,8 @@ $record = [ordered]@{
 Write-Host "Sweep record: $recordPath"
 # Restart cases need the complete sequence from one fresh profile.
 $additional = [ordered]@{
+    'survey-altis' = @{ TerrainSurvey = $true }
+    'survey-stratis' = @{ TerrainSurvey = $true; Terrain = 'Stratis' }
     'terrain-altis' = @{ TerrainSlots = $true }
     'terrain-stratis' = @{ TerrainSlots = $true; Terrain = 'Stratis' }
     'district-handoff' = @{ DistrictSlot = $true; TheaterPreset = 1 }
@@ -94,7 +96,7 @@ foreach ($name in $additional.Keys) {
         $result.error = $_.Exception.Message
     }
     $result.reports = @(Get-ChildItem -LiteralPath $caseRoot -Recurse -Filter '*.rpt' -File -ErrorAction SilentlyContinue | ForEach-Object {
-        [pscustomobject]@{ rpt = $_.FullName; lines = @(Select-String -LiteralPath $_.FullName -Pattern '\[DCAC (?:TEST|HANDOFF|SLOT TEST|STORAGE|TERRAIN)\] (?:PASS|FAIL|STAGED|DETECTED):' | ForEach-Object Line) }
+        [pscustomobject]@{ rpt = $_.FullName; lines = @(Select-String -LiteralPath $_.FullName -Pattern '\[DCAC (?:TEST|HANDOFF|SLOT TEST|STORAGE|TERRAIN|SURVEY TEST)\] (?:PASS|FAIL|STAGED|DETECTED):' | ForEach-Object Line) }
     })
     $record.results += [pscustomobject]$result
     $record | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $recordPath -Encoding UTF8

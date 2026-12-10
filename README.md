@@ -8,6 +8,14 @@ On one Altis front, let both War Masters fight over a town while the server adva
 
 [Development roadmap and acceptance tests](docs/roadmap.md) · [Campaign design and open decisions](docs/design.md)
 
+## Terrain support
+
+The current prototype bundles **Altis** and **Stratis**. Both have passed dedicated-server checks for loading locations, transport links and named save slots.
+
+Custom terrain support is planned around verified structure models from vanilla Arma 3 and selected packs, starting with **CUP Terrains Core**, **RHS Terracore** and **JBAD**. Known models can suggest campaign sites during map setup. The terrain catalog is reviewed before a map is listed as supported. Annihilation uses the asset packs already required by the selected terrain.
+
+[POI discovery rules and asset-pack research](docs/poi-discovery-research.md)
+
 ## Development workflow
 
 [Faction doctrine research, Altis presets and acceptance cases](docs/faction-doctrine.md)

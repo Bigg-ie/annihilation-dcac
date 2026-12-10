@@ -12,7 +12,7 @@ private _check = {
 [_state get "terrain" == _terrain && {_state get "id" == toLower _terrain + "_alpha" || {
     _state get "id" == toLower _terrain + "_bravo"
 }}, "terrain-qualified slot ID"] call _check;
-[(count _locations == ([7,13] select _altis)) && {count _routes == ([4,8] select _altis)}, "site and route counts"] call _check;
+[(count _locations == ([7,21] select _altis)) && {count _routes == ([4,16] select _altis)}, "site and route counts"] call _check;
 private _ids = [];
 {
     _x params ["_id","_from","_to","_mode"];
@@ -33,6 +33,32 @@ private _checkpoint = _session get "checkpoint";
 private _site = _locations get "fuel_depot";
 private _balance = _site get "supply";
 private _generation = _checkpoint select 1;
+if (_altis) then {
+    {
+        _x params ["_id","_tier","_seed","_fuelPoint"];
+        private _location = _locations get _id;
+        private _profile = _location get "profile";
+        private _population = _seed;
+        if (_id == "zaros" && {_slot == "altis_alpha"} && {_generation == 2}) then {_population = 449};
+        [(_location get "kind") == "town" && {(_location get "population") == _population} &&
+            {(_profile get "populationSeed") == _seed} && {(_profile get "sizeTier") == _tier} &&
+            {_fuelPoint isEqualTo (_profile getOrDefault ["fuelPoint",[]])} &&
+            {("fuel_storage" in (_location get "capabilities")) isEqualTo (_fuelPoint isNotEqualTo [])},
+            "reviewed settlement: " + _id] call _check;
+    } forEach [
+        ["town","town",450,[]], ["kavala","city",1200,[]], ["aggelochori","village",120,[]],
+        ["zaros","town",450,[9205.86,12112.3]], ["lakka","town",450,[12026.5,15830.1]],
+        ["pyrgos","city",1200,[16751,12513.2]]
+    ];
+    private _barracks = _locations get "airport_barracks";
+    [(_barracks get "kind") == "military_installation" &&
+        {(_barracks get "profile" get "fuelPoint") isEqualTo [15297.2,17565.9]} &&
+        {!("population" in _barracks)}, "airport barracks fuel sharing"] call _check;
+    [(_locations get "kavala_fuel" get "profile" get "fuelTier") == "minor" &&
+        {(_locations get "airport_west_fuel" get "profile" get "fuelTier") == "minor"},
+        "standalone fuel stations retain their fuel tier"] call _check;
+    diag_log "[DCAC TERRAIN] PASS: reviewed Altis settlements, embedded fuel and saved population";
+};
 if (_slot == toLower _terrain + "_bravo") exitWith {
     [_generation == 1 && {_balance == 0}, "Bravo retained its starting balance"] call _check;
     diag_log format ["[DCAC TERRAIN] PASS: %1 Bravo isolated", _terrain];
@@ -42,6 +68,7 @@ if (_generation == 1) exitWith {
     private _saved = false;
     isNil {
         _site set ["supply",23];
+        if (_altis) then {(_locations get "zaros") set ["population",449]};
         _saved = [_state,_session] call DCAC_fnc_saveCampaignSlot;
     };
     [_saved, "Alpha checkpoint flush"] call _check;

@@ -6,6 +6,9 @@ if (!isDedicated) exitWith {};
         private _deadline = diag_tickTime + 90;
         waitUntil {uiSleep 0.25; !isNil "DCAC_campaign" || {diag_tickTime >= _deadline}};
         if (isNil "DCAC_campaign") then {throw "campaign initialization timed out"};
+        if (isClass (configFile >> "CfgPatches" >> "DCAC_TerrainSurvey")) exitWith {
+            call DCAC_Test_fnc_checkSurvey;
+        };
         if (DCAC_campaign getOrDefault ["siteCatalog", false]) exitWith {
             call DCAC_Test_fnc_checkTerrainSlot;
         };
