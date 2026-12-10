@@ -4,7 +4,9 @@ Design for [#11](https://github.com/Bigg-ie/annihilation-dcac/issues/11). This f
 
 ## Standard MOB layout
 
-Use a **360 x 280 m** starting footprint for the editor fit test. That gives the MOB 100,800 square meters (10.08 hectares), about 5.25 times the area of the original 160 x 120 m service core. The rectangle includes the air-defense area. Use the center as the placement anchor. In the unrotated layout, local right is east and local forward is north. Rotating the preview turns the footprint and all template points together.
+Use a **360 x 280 m** envelope for the first Eden fit test, with a 20 m diagonal cut at each corner. The resulting footprint covers 100,000 square meters (10 hectares) and includes the air-defense area. Use the center as the placement anchor. In the unrotated layout, local right is east and local forward is north. Rotating the preview turns the outline and all template points together.
+
+Camp Bastion expanded in phases as its support needs changed. Public base-camp planning guidance likewise describes layouts that adapt as access roads and facilities change. For the Arma prefab, start with one compact service core. Compare the clipped outline with the original rectangle on open terrain. If a scenario needs a different perimeter to fit the land or road approach, author a separate layout variant with the same required services. [Camp Bastion history](https://www.gov.uk/government/news/bye-bye-bastion) · [Army Corps of Engineers base-camp planning](https://www.usace.army.mil/Portals/2/docs/Public%20Works%20Digest/PWD_J-F-M_2017_final_web.pdf#page=14)
 
 | Area | Local center in meters (right, forward) | Reserved area | Arma function |
 | --- | ---: | ---: | --- |
@@ -16,10 +18,11 @@ Use a **360 x 280 m** starting footprint for the editor fit test. That gives the
 | Helicopter pad | (+21, +16) | 42 x 42 m | Required rotary-wing spawn and pickup zone |
 | Air-defense area | (+130, 0) | 100 x 220 m | Reserved space for the chosen faction's defense assets. Validate the maximum asset count in Arma. |
 | Central access lane | (-50, -15) | 22 x 230 m | Links the southern entrance to the interior and vehicle yard |
+| Watchtowers | (±156, ±116), all four combinations | 8 x 8 m each | Reserved Arma tower positions. Check the chosen assets, entrances and ladder clearance during the fit test. |
 
 The south entrance sits at (-50, -140). Keep corridors between zones open, and use the open areas for travel and staging so the base can stay sparse. Keep fixed-wing aircraft at airports with virtual garage spawns.
 
-Validate the full rectangle against campaign territory and terrain obstructions. Sample slope and local elevation variation at each service area and along connected access lanes. Margins without structures can follow gradual grade changes. The placement preview should show the reason a service area or route fails. Before locking the template dimensions, confirm more than one viable site in the planned starting region on each test terrain and verify that the virtual garage and helipad can service their intended vehicles.
+Validate the footprint polygon against campaign territory and terrain obstructions. Sample slope and local elevation variation at each service area, watchtower pad and connected access lane. Margins without structures can follow gradual grade changes. The placement preview should show the reason a service area or route fails. Before locking the template dimensions, confirm more than one viable site in the planned starting region on each test terrain and verify that the virtual garage and helipad can service their intended vehicles.
 
 ## Faction air defense
 
@@ -32,6 +35,12 @@ Treat these as Arma campaign presets. The U.S. preset has **two C-RAM positions 
 | PLA | Use the Rhea and Cronus pair as the vanilla fallback for a long-range site. | Installed VME PLA contains HQ-7 (`VME_PLA_HQ7`), HQ-64 (`VME_PLA_HQ64`) and PGZ-07 (`VME_PLA_PGZ07`) candidates for faction-specific local defense. No paired HQ-9 equivalent was verified in the inspected packs. |
 
 Start the integration with assets whose classes exist in the current modset. A faction preset can substitute optional assets without making the rest of the campaign depend on those packs. Keep the difference between air-target defense and projectile interception visible in test results. [Arma Jets systems](https://arma3.com/dlc/jets) · [ITC CIWS documentation](https://github-wiki-see.page/m/itc-addons/ITC_Land_Systems/wiki/CIWS-System) · [VME PLA](https://steamcommunity.com/workshop/filedetails/?id=1562282342) · [Standalone S-300](https://steamcommunity.com/sharedfiles/filedetails/?id=3709880007)
+
+### In-game object clearance
+
+Keep the defense zone as reserved space until each candidate Arma asset passes the fit test. Validate spawn clearance and AI behavior as separate checks. In Eden, exercise the actual asset classes with the prefab's buildings, tower props and other collision geometry present. Repeat with representative nearby terrain objects. Check projectile impacts in the dedicated test and log any hit on friendly structures or service areas.
+
+An asset or layout variant that fails stays disabled in the campaign until the test passes. Recheck after changing the prefab geometry, rotating it on a different site or swapping in another mod asset.
 
 ## OPFOR starting region
 
@@ -56,7 +65,8 @@ Treat relocation as a later campaign operation. Show the price before confirmati
 ## Acceptance
 
 - With multiple OPFOR regions, exclude a region where the complete MOB cannot fit. Check that fresh seeds can choose different viable regions and that restarting the same slot restores its chosen region and site. Verify that zero viable regions leaves setup pending.
-- On a fresh slot, reject an out-of-region footprint, steep ground, a partly obstructed site and a blocked vehicle exit. Rotate an otherwise suitable layout and confirm that the entrance, markers, garage spawns, helipad and air-defense area rotate with it. Reject a valid service core when its air-defense area falls outside the region or intersects an obstruction.
+- On a fresh slot, reject an out-of-region footprint, steep ground, a partly obstructed site and a blocked vehicle exit. Rotate an otherwise suitable layout and confirm that its outline, entrance, tower pads, markers, garage spawns, helipad and air-defense area rotate together. Reject a site when an occupied zone falls outside the region or intersects an obstruction.
 - Place one MOB, restart the dedicated server and recover the same position and heading with one set of base objects. Open the other named slot and confirm it can establish its own MOB.
 - On a dedicated server, spawn the two U.S. launcher/radar pairs and both gun positions, then verify their state and ammunition survive reload. Exercise target acquisition through the selected radar classes and test projectile interception separately when an optional C-RAM implementation is enabled.
+- Test the defense assets against the occupied prefab in Eden and on a dedicated server. Include cases with a friendly structure or tower obstructing the engagement. Keep any configuration that produces friendly structure impacts disabled.
 - For relocation, verify that an invalid or unaffordable proposal preserves the existing base. A successful operation moves the base and charges the budget exactly once after a retry or restart.
