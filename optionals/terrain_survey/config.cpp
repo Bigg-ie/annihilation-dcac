@@ -14,6 +14,7 @@ class CfgFunctions {
             class start { postInit = 1; };
             class inventory {};
             class classify {};
+            class findIndustrialParks {};
             class showMarkers {};
         };
     };

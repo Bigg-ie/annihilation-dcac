@@ -1,5 +1,5 @@
 // A model can label a review candidate. Campaign site IDs remain scenario-authored.
-params ["_models", ["_terrain", worldName]];
+params ["_models", ["_terrain", worldName], ["_majorFuelPositions", []]];
 private _rules = createHashMapFromArray [
     ["a3\structures_f\ind\airport\airport_tower_f.p3d", "airfield"],
     ["a3\structures_f\ind\airport\airport_center_f.p3d", "airfield"],
@@ -44,11 +44,29 @@ private _worldRules = if (toLower _terrain == "chernarus") then {
 } else {
     createHashMap
 };
+// Rejected in the second Chernarus observer audit. Keep the evidence in the report.
+private _rejectedTanks = if (toLower _terrain == "chernarus") then {
+    [[6656.30,2677.52], [13003.02,6287.82]]
+} else {
+    []
+};
 private _unmatched = [];
 private _byKind = createHashMap;
 {
     private _path = _x;
     private _positions = _y;
+    if (_path == "ca\misc\fuel_tank_big.p3d" && {_rejectedTanks isNotEqualTo []}) then {
+        private _rejected = _positions select {
+            private _position = _x;
+            (_rejectedTanks findIf {_x distance2D _position <= 8}) >= 0
+        };
+        if (_rejected isNotEqualTo []) then {
+            _rejected sort true;
+            _unmatched pushBack [_path, count _rejected, _rejected select 0, "visual exclusion"];
+            _positions = _positions - _rejected;
+        };
+    };
+    if (_positions isEqualTo []) then {continue};
     private _kind = _rules getOrDefault [_path, ""];
     if (_kind == "") then {
         private _ordered = +_positions;
@@ -161,4 +179,20 @@ private _candidates = [];
 {
     if !(_forEachIndex in _attached) then {_candidates pushBack _x};
 } forEach _sites;
-[_candidates, _unmatched]
+// Recognized fuel storage starts at the local tier. Major requires both an
+// authored approval and evidence of a nearby industrial or oil-production site.
+{
+    private _site = _x;
+    private _tier = "";
+    if ("fuel_depot" in (_site select 3)) then {
+        _tier = "minor";
+        private _position = _site select 1;
+        if ((_majorFuelPositions findIf {_x distance2D _position <= 25}) >= 0 &&
+            {(_candidates findIf {(_x select 0) in ["industrial","oil_extraction"] &&
+                {(_x select 1) distance2D _position <= 325}}) >= 0}) then {
+            _tier = "major";
+        };
+    };
+    _site pushBack _tier;
+} forEach _candidates;
+[_candidates, _unmatched, [_candidates] call DCAC_Survey_fnc_findIndustrialParks]

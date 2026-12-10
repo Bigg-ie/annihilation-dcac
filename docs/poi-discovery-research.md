@@ -57,11 +57,17 @@ Load the optional terrain survey addon in a dedicated survey profile. It writes 
 [] spawn {
     private _inventory = call DCAC_Survey_fnc_inventory;
     private _result = [_inventory] call DCAC_Survey_fnc_classify;
-    [_result select 0] call DCAC_Survey_fnc_showMarkers;
+    [_result select 0, _result select 2] call DCAC_Survey_fnc_showMarkers;
 };
 ```
 
 The first pass queries placed structures and a set of related terrain object categories. Named locations, road links and other object categories need separate collection. Nearby detections are grouped by their game-site role. Oil extraction uses a provisional 350-meter connection between related models, calibrated against Takistan. Provisional links are 250 m for mines, quarries and airfields, 180 m for industrial buildings, 140 m for lumber mills, 125 m for fuel storage, and 120 m for rail stations and warehouses. Other represented types use 80 m. A link joins neighboring structures, so a site can be wider than its link distance. These settings need map-specific author review. A compatible nearby depot or warehouse can be attached to the closest primary site. The candidate preserves its primary type, additional roles, and the evidence for each structure. Authored map overrides can split or merge candidates after review. Unmatched records include the model path, count and a sample position.
+
+## Fuel scale and industrial parks
+
+Fuel storage defaults to **Minor fuel depot**. Gas stations and small tank groups use this tier. **Major fuel depot** is a reviewed designation for bulk storage serving large industry or oil production. Tank count alone never promotes a depot. The survey can accept reviewed major-depot positions, and requires corroborating nearby industrial or oil-production evidence before it applies the designation. There is currently no reviewed major depot in the bundled survey.
+
+An **Industrial Park** is a parent area around a concentration of facilities. The initial survey suggests a park when an identified factory has at least three compatible sites, at least two site types, at least six matched structures, and a footprint at least 180 meters across. Candidate sites must be within 325 meters of the factory anchor. The boundary is for map review. Member factories, fuel depots, warehouses and rail terminals retain their own roles. The park carries no extra stock or production of its own.
 
 ## First-boot terrain cache
 
