@@ -36,29 +36,102 @@ private _rules = createHashMapFromArray [
     ["rhsterracore\addons\rhs_structures_public_2\hospital\rhs_hospital_rw.p3d", "hospital"],
     ["jbad_structures\ind\ind_coltan_mine\jbad_ind_coltan_main.p3d", "mine"]
 ];
-private _candidates = [];
 private _unmatched = [];
-private _paths = keys _models;
-_paths sort true;
+private _byKind = createHashMap;
 {
     private _path = _x;
-    private _positions = +(_models get _path);
-    _positions sort true;
+    private _positions = _y;
     private _kind = _rules getOrDefault [_path, ""];
     if (_kind == "") then {
-        _unmatched pushBack [_path, count _positions, _positions select 0];
+        private _ordered = +_positions;
+        _ordered sort true;
+        _unmatched pushBack [_path, count _ordered, _ordered select 0];
     } else {
-        {
-            private _position = _x;
-            private _index = _candidates findIf {
-                (_x select 0) == _kind && {(_x select 1) distance2D _position <= 80}
-            };
-            if (_index < 0) then {
-                _candidates pushBack [_kind, _position, [[_path, _position]]];
-            } else {
-                ((_candidates select _index) select 2) pushBack [_path, _position];
-            };
-        } forEach _positions;
+        private _objects = _byKind getOrDefault [_kind, []];
+        {_objects pushBack [_x select 0, _x select 1, _path]} forEach _positions;
+        _byKind set [_kind, _objects];
     };
-} forEach _paths;
+} forEach _models;
+_unmatched sort true;
+
+private _sites = [];
+private _kinds = keys _byKind;
+_kinds sort true;
+{
+    private _kind = _x;
+    private _remaining = _byKind get _kind;
+    _remaining sort true;
+    private _linkDistance = [80, 350] select (_kind == "oil_extraction");
+    while {_remaining isNotEqualTo []} do {
+        private _group = [_remaining deleteAt 0];
+        // Each object in the group can connect another object of the same type.
+        private _i = 0;
+        while {_i < count _group && {_remaining isNotEqualTo []}} do {
+            private _center = _group select _i;
+            _remaining = _remaining select {
+                if ((_center select [0,2]) distance2D (_x select [0,2]) > _linkDistance) then {true} else {
+                    _group pushBack _x;
+                    false
+                }
+            };
+            _i = _i + 1;
+        };
+        private _evidence = _group apply {[_x select 2, [_x select 0, _x select 1]]};
+        private _centroid = [0, 0];
+        {
+            _centroid set [0, (_centroid select 0) + (_x select 0)];
+            _centroid set [1, (_centroid select 1) + (_x select 1)];
+        } forEach _group;
+        _centroid = _centroid vectorMultiply (1 / count _group);
+        private _near = _group apply {[(_x select [0,2]) distance2D _centroid, _x select 0, _x select 1]};
+        _near sort true;
+        _sites pushBack [_kind, (_near select 0) select [1,2], _evidence, [_kind]];
+    };
+} forEach _kinds;
+
+// Add compatible ancillary sites to their nearest primary site. Use the primary's
+// own structures for the distance so an attached warehouse cannot bridge two sites.
+private _supportRules = createHashMapFromArray [
+    ["fuel_depot", [["oil_extraction", 175], ["airfield", 125]]],
+    ["warehouse", [["industrial", 125], ["mine", 125], ["quarry", 125], ["rail_station", 125], ["airfield", 125]]],
+    ["weapons_depot", [["airfield", 125]]]
+];
+private _attached = [];
+{
+    private _support = _x;
+    private _kind = _support select 0;
+    if !(_kind in _supportRules) then {continue};
+    private _members = _support select 2;
+    private _best = -1;
+    private _bestDistance = 1e9;
+    {
+        _x params ["_primaryKind", "_limit"];
+        {
+            private _primary = _x;
+            private _primaryIndex = _forEachIndex;
+            if ((_primary select 0) != _primaryKind) then {continue};
+            {
+                _x params ["_model", "_point"];
+                if ((_rules get _model) != _primaryKind) then {continue};
+                {
+                    private _distance = _point distance2D (_x select 1);
+                    if (_distance <= _limit && {_distance < _bestDistance}) then {
+                        _best = _primaryIndex;
+                        _bestDistance = _distance;
+                    };
+                } forEach _members;
+            } forEach (_primary select 2);
+        } forEach _sites;
+    } forEach (_supportRules get _kind);
+    if (_best >= 0) then {
+        private _primary = _sites select _best;
+        (_primary select 2) append _members;
+        (_primary select 3) pushBackUnique _kind;
+        _attached pushBack _forEachIndex;
+    };
+} forEach _sites;
+private _candidates = [];
+{
+    if !(_forEachIndex in _attached) then {_candidates pushBack _x};
+} forEach _sites;
 [_candidates, _unmatched]

@@ -6,17 +6,23 @@ _result params ["_candidates", "_unmatched"];
 if (_candidates isEqualTo [] || {_unmatched isEqualTo []}) then {throw "missing live terrain survey evidence"};
 if ((_candidates findIf {(_x select 0) == "airfield"}) < 0) then {throw "airfield model was missed"};
 private _checkModels = createHashMapFromArray [
-    ["ca\structures_e\ind\ind_oil_mine\ind_oil_pump_ep1.p3d", [[100,100],[120,110],[1300,700]]],
+    ["ca\structures_e\ind\ind_oil_mine\ind_oil_pump_ep1.p3d", [[100,100],[380,100],[700,100],[1300,700]]],
+    ["ca\structures_e\ind\ind_oil_mine\ind_oil_tower_ep1.p3d", [[410,120]]],
+    ["ca\misc\fuel_tank_big.p3d", [[680,230],[2100,2200]]],
     ["ca\structures\ind_sawmill\ind_sawmill.p3d", [[100,100]]],
     ["a3\structures_f_argo\infrastructure\watersupply\reservoirtank_01_military_f.p3d", [[300,200]]],
     ["custom\factory\ind_sawmill.p3d", [[800,940]]]
 ];
 private _checks = [_checkModels] call DCAC_Survey_fnc_classify;
 _checks params ["_known", "_unknown"];
-if (count _known != 3 || {count (_known select {(_x select 0) == "lumber_mill"}) != 1} ||
+private _field = (_known select {(_x select 0) == "oil_extraction" && {count (_x select 2) == 5}}) param [0, []];
+if (count _known != 4 || {_field isEqualTo []} ||
+    {(_field select 3) isNotEqualTo ["oil_extraction","fuel_depot"]} ||
     {count (_known select {(_x select 0) == "oil_extraction"}) != 2} ||
-    {count _unknown != 2} || {count (_known select {count (_x select 2) == 2}) != 1}) then {
-    throw "exact model rules, separation of ambiguous models or grouping failed";
+    {count (_known select {(_x select 0) == "fuel_depot"}) != 1} ||
+    {count (_known select {(_x select 0) == "lumber_mill"}) != 1} ||
+    {count _unknown != 2}) then {
+    throw "exact models, oil-field connectivity, related infrastructure or standalone depots failed";
 };
 
 {

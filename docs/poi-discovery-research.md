@@ -61,7 +61,7 @@ Load the optional terrain survey addon in a dedicated survey profile. It writes 
 };
 ```
 
-The first pass queries placed structures and a set of related terrain object categories. Named locations, road links and other object categories need separate collection. Same-type detections within 80 meters of a candidate anchor share one marker. Unmatched records include the model path, count and a sample position.
+The first pass queries placed structures and a set of related terrain object categories. Named locations, road links and other object categories need separate collection. Nearby detections are grouped by their game-site role. Oil extraction uses a provisional 350-meter connection between related models, calibrated against Takistan. Other same-type structure groups use 80 meters. A compatible nearby depot or warehouse can be attached to the closest primary site. The candidate preserves its primary type, additional roles, and the evidence for each structure. Authored map overrides can split or merge candidates after review. Unmatched records include the model path, count and a sample position.
 
 ## First-boot terrain cache
 
