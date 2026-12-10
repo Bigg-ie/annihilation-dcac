@@ -34,7 +34,7 @@ if (([_checkModels] call DCAC_Survey_fnc_classify) isNotEqualTo _checks) then {
 // Match two differently named structures in one industry, even past 80 m.
 // Leave the next compound, beyond that industry's link distance, separate.
 private _industryCases = [
-    ["fuel_depot", "ca\misc\fuel_tank_big.p3d", "ca\misc\fuel_tank_small.p3d", 110],
+    ["fuel_depot", "ca\misc\fuel_tank_big.p3d", "ca\misc\fuel_tank_big.p3d", 110],
     ["lumber_mill", "ca\structures\ind_sawmill\ind_sawmill.p3d", "dbe1\models_dbe1\pila\pila.p3d", 120],
     ["mine", "ca\structures_e\ind\ind_coltan_mine\ind_coltan_main_ep1.p3d",
         "a3\structures_f_enoch\industrial\mines\mine_01_warehouse_f.p3d", 200],
@@ -74,6 +74,29 @@ if (count _factorySites != 2 ||
     throw "shared warehouse incorrectly bridges primary industries";
 };
 diag_log "[DCAC SURVEY TEST] PASS: eight industry groups and warehouse attachment without bridging";
+
+private _chernarusModels = createHashMapFromArray [
+    ["ca\misc\fuel_tank_small.p3d", [[100,100],[115,110],[125,112],[180,160]]],
+    ["ca\misc\fuel_tank_big.p3d", [[194,160]]],
+    ["ca\structures\ind_quarry\ind_quarry.p3d", [[12904,6267],[11000,5000]]],
+    ["ca\buildings2\ind_cementworks\ind_mlyn\ind_mlyn_01.p3d", [[6432,2652]]],
+    ["ca\buildings2\ind_cementworks\ind_mlyn\ind_mlyn_03.p3d", [[6463,2717]]]
+];
+private _chernarus = [_chernarusModels, "Chernarus"] call DCAC_Survey_fnc_classify;
+_chernarus params ["_reviewedSites", "_ignoredModels"];
+if (count _reviewedSites != 4 ||
+    {count (_reviewedSites select {(_x select 0) == "fuel_depot" && {count (_x select 2) == 1}}) != 1} ||
+    {count (_reviewedSites select {(_x select 0) == "industrial" && {count (_x select 2) == 2}}) != 1} ||
+    {count (_reviewedSites select {(_x select 0) == "industrial" && {(_x select 1) isEqualTo [12904,6267]}}) != 1} ||
+    {count (_reviewedSites select {(_x select 0) == "quarry"}) != 1} ||
+    {count _ignoredModels != 1} || {(_ignoredModels select 0 select 1) != 4}) then {
+    throw "Chernarus household tanks, mill buildings or location-specific correction failed";
+};
+private _otherTerrain = [_chernarusModels, "Altis"] call DCAC_Survey_fnc_classify;
+if (count ((_otherTerrain select 0) select {(_x select 0) == "quarry"}) != 2) then {
+    throw "Chernarus site correction leaked to another terrain";
+};
+diag_log "[DCAC SURVEY TEST] PASS: residential tanks excluded and Chernarus factory correction is local";
 
 private _slot = DCAC_session get "slot";
 private _key = "DCAC_terrainSurvey_" + toLower worldName;

@@ -1,5 +1,5 @@
 // A model can label a review candidate. Campaign site IDs remain scenario-authored.
-params ["_models"];
+params ["_models", ["_terrain", worldName]];
 private _rules = createHashMapFromArray [
     ["a3\structures_f\ind\airport\airport_tower_f.p3d", "airfield"],
     ["a3\structures_f\ind\airport\airport_center_f.p3d", "airfield"],
@@ -18,7 +18,10 @@ private _rules = createHashMapFromArray [
     ["a3\structures_f_exp\industrial\port\warehouse_02_f.p3d", "warehouse"],
     ["ca\buildings\ammostore2.p3d", "weapons_depot"],
     ["ca\misc\fuel_tank_big.p3d", "fuel_depot"],
-    ["ca\misc\fuel_tank_small.p3d", "fuel_depot"],
+    ["ca\buildings2\ind_cementworks\ind_mlyn\ind_mlyn_01.p3d", "industrial"],
+    ["ca\buildings2\ind_cementworks\ind_mlyn\ind_mlyn_02.p3d", "industrial"],
+    ["ca\buildings2\ind_cementworks\ind_mlyn\ind_mlyn_03.p3d", "industrial"],
+    ["ca\buildings2\ind_cementworks\ind_mlyn\ind_mlyn_04.p3d", "industrial"],
     ["ca\signs\nemocnice.p3d", "hospital"],
     ["ca\structures\house\a_hospital\a_hospital.p3d", "hospital"],
     ["ca\structures\ind_quarry\ind_quarry.p3d", "quarry"],
@@ -36,6 +39,11 @@ private _rules = createHashMapFromArray [
     ["rhsterracore\addons\rhs_structures_public_2\hospital\rhs_hospital_rw.p3d", "hospital"],
     ["jbad_structures\ind\ind_coltan_mine\jbad_ind_coltan_main.p3d", "mine"]
 ];
+private _worldRules = if (toLower _terrain == "chernarus") then {
+    createHashMapFromArray [["ca\structures\ind_quarry\ind_quarry.p3d", [[12904.23,6267.40], "industrial"]]]
+} else {
+    createHashMap
+};
 private _unmatched = [];
 private _byKind = createHashMap;
 {
@@ -47,9 +55,16 @@ private _byKind = createHashMap;
         _ordered sort true;
         _unmatched pushBack [_path, count _ordered, _ordered select 0];
     } else {
-        private _objects = _byKind getOrDefault [_kind, []];
-        {_objects pushBack [_x select 0, _x select 1, _path]} forEach _positions;
-        _byKind set [_kind, _objects];
+        private _override = _worldRules getOrDefault [_path, []];
+        {
+            private _siteKind = _kind;
+            if (_override isNotEqualTo [] && {_x distance2D (_override select 0) <= 25}) then {
+                _siteKind = _override select 1;
+            };
+            private _objects = _byKind getOrDefault [_siteKind, []];
+            _objects pushBack [_x select 0, _x select 1, _path];
+            _byKind set [_siteKind, _objects];
+        } forEach _positions;
     };
 } forEach _models;
 _unmatched sort true;

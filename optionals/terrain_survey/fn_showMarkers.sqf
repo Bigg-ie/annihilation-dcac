@@ -8,6 +8,7 @@ DCAC_surveyMarkers = [];
     private _marker = createMarkerLocal [format ["dcac_survey_%1", _forEachIndex], _position];
     _marker setMarkerTypeLocal "mil_dot";
     _marker setMarkerColorLocal "ColorYellow";
-    _marker setMarkerTextLocal format ["Review: %1 (%2)", _kind, count _evidence];
+    private _label = ["Factory", _kind] select (_kind != "industrial");
+    _marker setMarkerTextLocal format ["Review: %1 (%2)", _label, count _evidence];
     DCAC_surveyMarkers pushBack _marker;
 } forEach _candidates;
