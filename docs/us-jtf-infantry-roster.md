@@ -11,7 +11,7 @@ This pass maps conventional Army and Marine infantry equipment for [#15](https:/
 | Grenadier | **M4A1 + M320** (`rhs_weap_m4a1_m320`). M203 (`rhs_weap_m4a1_m203`) is a scenario variant. | M27 with standalone **M320** (`rhs_weap_M320`) as a candidate kit. Verify both weapons can be carried and operated together. The M4A1/M203 provides an alternate configuration. |
 | Automatic rifleman | **M249 SAW** (`rhs_weap_m249_pip_S`). | **M27 IAR** with the autorifleman kit. The M249 is available for scenarios that call for it. |
 | Machine-gun team | **M240B** (`rhs_weap_m240B`) and an assistant rifleman. | **M240G** (`rhs_weap_m240G`) and an assistant rifleman. |
-| Designated marksman | **SR-25** (`rhs_weap_sr25`) with M8541 optic and RHS Harris bipod. | SR-25 with the same optic and bipod as the initial marksman kit. Keep the **M14 EBR** (`rhs_weap_m14ebrri`) with the RHS Harris bipod as a scenario alternative. |
+| Designated marksman | **SR-25** (`rhs_weap_sr25`) with the M8541 3–12× scope and RHS Harris bipod. | SR-25 with the same optic and bipod as the initial marksman kit. Keep the **M14 EBR** (`rhs_weap_m14ebrri`) with the RHS Harris bipod as a scenario alternative. |
 | Conventional sniper | **M2010 ESR** (`rhs_weap_XM2010`) with Nightforce optic. | Use the campaign's conventional specialist pool when assigned. A separate Marine sniper kit can be selected later. |
 | Rifleman with light AT | **M136 AT4** (`rhs_weap_M136`) with the standard rifle. | Same starter option. |
 | Dedicated AT and AA | **FGM-148 Javelin**, **M3 MAAWS**, and **FIM-92 Stinger** as specialist support roles. | Same equipment pool where the scenario assigns it. Keep these separate from every squad's standard kit. |
@@ -30,6 +30,19 @@ For the baseline, keep the equipment pool provider-backed and small. The install
 | Precision rifles | SR-25 `rhsusf_20Rnd_762x51_SR25_m118_special_Mag` and `rhsusf_acc_M8541`; M14 EBR `rhsusf_20Rnd_762x51_m118_special_Mag`; M2010 `rhsusf_5Rnd_300winmag_xm2010` and `rhsusf_acc_nxs_3515x50f1_md`. Both DMRs accept the standard RHS Harris bipod (`rhsusf_acc_harris_bipod`). Make it part of each issued DMR kit. |
 | Launchers | M3 MAAWS `rhs_mag_maaws_HEAT`; Javelin `rhs_fgm148_magazine_AT`; Stinger `rhs_fim92_mag`. Treat the AT4 as a disposable launcher when the selected preset handles it that way. |
 | Sidearm and throwables | M9 `rhsusf_mag_15Rnd_9x19_FMJ`, M67 `rhs_mag_m67`, white smoke `SmokeShell`, and M18 colored smoke such as `rhs_mag_m18_green`. |
+
+## SR-25 optics
+
+The **M8541 3–12×** (`rhsusf_acc_M8541`) is the default for the conventional Army and Marine SR-25. The same dedicated-server preset confirmed four other choices for scenario-specific kits.
+
+| Optic | Class |
+| --- | --- |
+| M150 RCO 4× | `rhsusf_acc_ACOG` |
+| Nightforce NXS 3.5–15×50 F1 | `rhsusf_acc_nxs_3515x50f1_md` |
+| M8541A SSDS | `rhsusf_acc_premier` |
+| Leupold Mk 4 ER/T 6.5–20× M5 | `rhsusf_acc_LEUPOLDMK4_2` |
+
+The optic check confirmed all five classes and their SR-25 compatibility in `jtf-dmr-optic-expanded-516d4c/arma3server_x64_2026-12-10_16-37-58.rpt`. Verify the selected scope and bipod are both mounted when the kit spawns.
 
 ## Clothing and role equipment
 
