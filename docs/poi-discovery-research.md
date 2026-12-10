@@ -56,7 +56,7 @@ Load the optional terrain survey addon in a dedicated survey profile. It writes 
 ```sqf
 [] spawn {
     private _inventory = call DCAC_Survey_fnc_inventory;
-    private _result = [_inventory, worldName, [], call DCAC_Survey_fnc_readRunways] call DCAC_Survey_fnc_classify;
+    private _result = [_inventory, worldName, [], call DCAC_Survey_fnc_readRunways, call DCAC_Survey_fnc_readTowns] call DCAC_Survey_fnc_classify;
     [_result select 0] call DCAC_Survey_fnc_showMarkers;
 };
 ```
@@ -68,6 +68,12 @@ The first pass queries placed structures and a set of related terrain object cat
 Survey the primary and secondary instrument landing approaches authored in `CfgWorlds`. Each configured approach supplies an Airfield candidate even when the scanner sees no terminal. Distinctive airport buildings join the nearest approach when they fall within 650 meters of its threshold or a taxi point. This accommodates large airports with buildings across aprons or parallel runways. Several CUP hangar and control-tower models also corroborate an approach within 350 meters. Distant military structures remain unmatched, and distinctive airport buildings still provide review candidates on maps with incomplete runway configuration.
 
 The approach position and taxi points are survey evidence. Scenario authors define aircraft spawn points and validate available services. Unconfigured runways without recognized buildings still need independent terrain review.
+
+## Settlements on large terrains
+
+Altis is the first large campaign terrain for settlement discovery. The survey reads named villages, towns and capitals from the terrain configuration. Each settlement has one marker, a terrain-backed name and boundary, and a provisional starting population of 120, 450 or 1,200 according to size. The values are gameplay defaults that scenario authors can revise. A settlement has no economic capability unless one is assigned.
+
+An unclaimed minor fuel depot joins the nearest eligible town when every mapped structure of the depot lies within that town's configured ellipse expanded by 125 meters. The town inherits the local fuel capability and retains the depot's position and evidence. Major depots, airfield or oil-field attachments, and Industrial Park facilities retain their existing roles. Exact fuel pump models qualify as local fuel evidence. Decorative gas-station signs and roofs remain unmatched. A verified CUP church model supplies a neutral civic landmark with no inherent capability.
 
 ## Fuel scale and industrial parks
 

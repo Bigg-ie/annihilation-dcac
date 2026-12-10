@@ -14,6 +14,8 @@ class CfgFunctions {
             class start { postInit = 1; };
             class inventory {};
             class readRunways {};
+            class readTowns {};
+            class mergeTownFuel {};
             class classify {};
             class findIndustrialParks {};
             class showMarkers {};

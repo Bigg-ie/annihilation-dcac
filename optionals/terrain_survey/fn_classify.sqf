@@ -1,5 +1,5 @@
 // Terrain evidence labels review candidates. Campaign site IDs remain scenario-authored.
-params ["_models", ["_terrain", worldName], ["_majorFuelPositions", []], ["_runways", []]];
+params ["_models", ["_terrain", worldName], ["_majorFuelPositions", []], ["_runways", []], ["_towns", []]];
 private _rules = createHashMapFromArray [
     ["a3\structures_f\ind\airport\airport_tower_f.p3d", "airfield"],
     ["a3\structures_f\ind\airport\airport_center_f.p3d", "airfield"],
@@ -18,6 +18,8 @@ private _rules = createHashMapFromArray [
     ["a3\structures_f_exp\industrial\port\warehouse_02_f.p3d", "warehouse"],
     ["ca\buildings\ammostore2.p3d", "weapons_depot"],
     ["ca\misc\fuel_tank_big.p3d", "fuel_depot"],
+    ["a3\structures_f\ind\fuelstation_small\fs_feed_f.p3d", "fuel_depot"],
+    ["ca\structures\house\church_05r\church_05r.p3d", "civic_landmark"],
     ["ca\buildings2\ind_cementworks\ind_mlyn\ind_mlyn_01.p3d", "industrial"],
     ["ca\buildings2\ind_cementworks\ind_mlyn\ind_mlyn_02.p3d", "industrial"],
     ["ca\buildings2\ind_cementworks\ind_mlyn\ind_mlyn_03.p3d", "industrial"],
@@ -169,7 +171,8 @@ _kinds sort true;
         _centroid = _centroid vectorMultiply (1 / count _group);
         private _near = _group apply {[(_x select [0,2]) distance2D _centroid, _x select 0, _x select 1]};
         _near sort true;
-        _sites pushBack [_kind, (_near select 0) select [1,2], _evidence, [_kind]];
+        private _capabilities = [[], [_kind]] select (_kind != "civic_landmark");
+        _sites pushBack [_kind, (_near select 0) select [1,2], _evidence, _capabilities];
     };
 } forEach _kinds;
 
@@ -234,4 +237,5 @@ private _candidates = [];
     };
     _site set [4, _tier];
 } forEach _candidates;
-[[_candidates] call DCAC_Survey_fnc_findIndustrialParks, _unmatched]
+private _industry = [_candidates] call DCAC_Survey_fnc_findIndustrialParks;
+[[_industry, _towns] call DCAC_Survey_fnc_mergeTownFuel, _unmatched]

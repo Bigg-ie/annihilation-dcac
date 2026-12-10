@@ -27,6 +27,35 @@ if (count _airfieldSites != 4 || {(_airfieldSites apply {count (_x select 2)}) i
     throw "runway-only, merged airport buildings, CUP hangar exclusion or model-only fallback failed";
 };
 diag_log format ["[DCAC SURVEY TEST] PASS: %1 configured %2 airfields and runway evidence grouping", _liveRunways, worldName];
+
+private _towns = _candidates select {(_x select 0) == "town"};
+if (_towns isEqualTo [] || {(_towns findIf {(_x select 5 select 3) <= 0}) >= 0} ||
+    {worldName == "Altis" && {(_towns findIf {"fuel_depot" in (_x select 3)}) < 0}}) then {
+    throw "live settlements, initial populations or Altis local fuel missing";
+};
+private _townA = ["town", [1000,1000], [["Test/A",[1000,1000]]], [], "",
+    ["A", "village", [[1000,1000],100,100,0,false], 120, []]];
+private _townB = ["town", [1250,1000], [["Test/B",[1250,1000]]], [], "",
+    ["B", "town", [[1250,1000],120,120,0,false], 450, []]];
+private _townModels = createHashMapFromArray [
+    ["a3\structures_f\ind\fuelstation_small\fs_feed_f.p3d", [[1200,1000],[1370,1000],[1800,1000]]],
+    ["ca\misc\fuel_tank_big.p3d", [[1000,1000]]],
+    ["a3\structures_f\ind\factory\factory_main_f.p3d", [[950,1050]]],
+    ["ca\structures\house\church_05r\church_05r.p3d", [[1000,1010]]]
+];
+private _townResult = ([_townModels, "Test", [[1000,1000]], [], [_townA,_townB]] call DCAC_Survey_fnc_classify) select 0;
+private _classifiedTowns = _townResult select {(_x select 0) == "town"};
+private _settledTiers = _classifiedTowns apply {_x select 4};
+private _standaloneTiers = (_townResult select {(_x select 0) == "fuel_depot"}) apply {_x select 4};
+if (_settledTiers isNotEqualTo ["", "minor"] ||
+    {_standaloneTiers isNotEqualTo ["major", "minor"]} ||
+    {(_classifiedTowns select 1 select 5 select 4) isNotEqualTo [[1200,1000],[1370,1000]]} ||
+    {(_classifiedTowns select 1 select 5 select 3) != 450} ||
+    {(_townB select 3) isNotEqualTo []} ||
+    {(_townResult findIf {(_x select 0) == "civic_landmark" && {(_x select 3) isEqualTo []}}) < 0}) then {
+    throw "town fuel attachment, standalone depot, population or neutral landmark rules failed";
+};
+diag_log format ["[DCAC SURVEY TEST] PASS: %1 named %2 settlements, initial population and minor fuel attachment", count _towns, worldName];
 private _checkModels = createHashMapFromArray [
     ["ca\structures_e\ind\ind_oil_mine\ind_oil_pump_ep1.p3d", [[100,100],[380,100],[700,100],[1300,700]]],
     ["ca\structures_e\ind\ind_oil_mine\ind_oil_tower_ep1.p3d", [[410,120]]],

@@ -19,7 +19,8 @@ Catalog and first adapter layout for [issue #11](https://github.com/Bigg-ie/anni
 | Bases | Patrol base (PB) | Temporary patrol position with limited capacity. Can be built on suitable open ground. | Placement footprint and slope limits, access |
 | Aviation | Forward arming and refueling point (FARP) | Small forward aircraft service point with finite stock. | Landing and service points, supported aircraft categories |
 | Aviation | Airport or airfield | Supports aircraft basing and cargo. Expose available services per airfield. | Airfield boundary and virtual garage aircraft spawn positions |
-| Civilian | Town, large town or city | Settlement with local civilian standing, aid demand and reconstruction. Use one type with a size tier. | District boundary, size tier, connected services |
+| Civilian | Village, town or city | One neutral settlement POI with a starting population. A nearby minor fuel depot can supply local fuel through the town's site ID. | District boundary, size tier, population seed and linked service points |
+| Civilian | Civic landmark | Recognizable civilian location for map context. | Verified model and position |
 | Civilian | Hospital or clinic | Optional civilian care, aid and recovery location. May be part of a settlement. | Treatment capability, service point and associated settlement |
 | Logistics | Port or ferry terminal | Optional cargo transfer between land and sea, or entry point for imports. | Waterfront transfer point, road access and supported connections |
 | Logistics | Rail terminal | Transfers cargo between road and abstract rail on maps with a rail network. | Transfer point and connected rail segments |
@@ -38,6 +39,12 @@ The adapter currently loads authored site records. It does not scan the terrain 
 - Compare the candidate report with an independent editor or map survey for each terrain. Track confirmed sites the scan missed, false candidates and duplicate detections. A missed site can be added directly to the authored catalog. Keep the reviewed site IDs stable for named saves.
 
 The planned discovery pass runs on the first boot of each terrain revision and caches the result in the dedicated server profile. Fresh campaigns reuse that layout and initialize their own state. See [first-boot terrain cache](poi-discovery-research.md#first-boot-terrain-cache).
+
+## Civilian population and reputation
+
+Initialize a town's remaining population from its reviewed population seed when creating a new campaign slot. Store the remaining population and processed casualty events in the slot. The simulation can spawn a bounded sample of civilians near players. Spawning and despawning adjust the active sample, while confirmed casualties reduce the resident population once per civilian. Counts stop at zero and persist across reloads.
+
+Record a town's first transition to zero population as a campaign event. Other towns receive the news and reduce their reputation toward the responsible faction when that faction is known. Save the event and its reputation effects together so a restart or repeat notification cannot apply the penalty twice. Exact spawn budgets, casualty attribution, propagation and reputation weights belong to the civilian mechanics implementation.
 
 ## Terrain adapter
 

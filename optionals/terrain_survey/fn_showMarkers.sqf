@@ -10,6 +10,11 @@ DCAC_surveyMarkers = [];
     _marker setMarkerColorLocal "ColorYellow";
     private _label = ["Factory", _kind] select (_kind != "industrial");
     if (_kind == "airfield") then {_label = "Airfield"};
+    if (_kind == "civic_landmark") then {_label = "Civic landmark"};
+    if (_kind == "town") then {
+        _label = _x select 5 select 0;
+        if ((_x select 4) == "minor") then {_label = _label + " (minor fuel)"};
+    };
     if (_kind == "fuel_depot") then {
         _label = ["Minor fuel depot", "Major fuel depot"] select ((_x param [4,"minor"]) == "major");
     };
