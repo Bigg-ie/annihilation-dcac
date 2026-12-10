@@ -11,10 +11,7 @@ private _settlements = [];
     private _source = _x select 2 select 0 select 0;
     private _name = _x select 5 select 0;
     if ((_installations getOrDefault [_source, ""]) == _name) then {
-        private _area = _x select 5 select 2;
-        private _squareMeters = pi * (_area select 1) * (_area select 2);
-        private _tier = ["minor", "major"] select (_squareMeters >= 100000);
-        _sites pushBack ["military_installation", _x select 1, _x select 2, [], "", [_name, _area, _squareMeters, _tier]];
+        _sites pushBack ([_name, _x select 5 select 2, +(_x select 2)] call DCAC_Survey_fnc_installationSite);
         continue;
     };
     if (_source == "CfgWorlds/Ivanivokova/Names/Item54" && {_name == "Metal Factory"}) then {continue};

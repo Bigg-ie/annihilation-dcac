@@ -51,6 +51,7 @@ Record a town's first transition to zero population as a campaign event. Other t
 
 - Use stable scenario-scoped IDs for sites, objectives, connectors and spawn points. Define a display name, type, position or boundary and capability tags. Add named points only where a game mechanic needs them, such as virtual garage aircraft spawns. Abstract freight uses site IDs. A settlement and its hospital can share a footprint while retaining separate IDs.
 - Give a site multiple capabilities where appropriate. A MOB can contain a fuel depot and an airfield. Use separate records when independent ownership, inventory or repair matters. Put starting control and inventories in scenario configuration and current values in the named save.
+- Use one POI per functional site where reviewed boundaries and purpose support grouping. Individual facilities provide capability tags and precise service points. An industrial park can unite industrial facilities, a town or city can include its civilian services and local fuel, and an installation can incorporate a depot that serves the compound.
 - Define route endpoints, mode and authored paths separately from sites. Record any bridges or terminals a route depends on. #17 owns freight capacity, stock and lead times. #20 owns capture and victory effects. #31 owns damage and repair. The adapter supplies layout and starting conditions for those systems.
 - Keep objectives separate from POI types. A scenario may designate a site, district or crossing as an objective through its existing ID.
 

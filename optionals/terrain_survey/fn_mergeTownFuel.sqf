@@ -18,7 +18,7 @@ private _standalone = [];
     };
     private _position = _x select 1;
     private _evidence = _x select 2;
-    // Altis audit stop 7 is the standalone station by the airport barracks.
+    // Keep the airport barracks station clear of Gravia if its military evidence is missing.
     if (toLower _terrain == "altis" && {_position distance2D [15297.2,17565.9] <= 5}) then {
         _standalone pushBack _site;
         continue;

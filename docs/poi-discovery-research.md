@@ -75,11 +75,13 @@ Altis is the first large campaign terrain for settlement discovery. The survey r
 
 An unclaimed minor fuel depot joins the nearest eligible town when every mapped structure of the depot lies within that town's configured ellipse expanded by 125 meters. The town inherits the local fuel capability and retains the depot's position and evidence. Major depots, airfield or oil-field attachments, and Industrial Park facilities retain their existing roles. Exact fuel pump models qualify as local fuel evidence. Decorative gas-station signs and roofs remain unmatched. A verified CUP church model supplies a neutral civic landmark with no inherent capability.
 
-The Altis observer confirmed the station east of Gravia serves the area by the airport barracks. The survey keeps that specific station as standalone minor fuel. On Ivanivkova, the reviewed Metal Factory label stays outside the town list and the airport label joins the existing Airfield as evidence.
+On Ivanivkova, the reviewed Metal Factory label stays outside the town list and the airport label joins the existing Airfield as evidence.
 
 ## Military installations
 
-Plopka Base and Military Storage Base appear as Military Installation POIs on Ivanivkova. The survey uses the map's named footprint as a starting estimate. A footprint under 10 hectares is Minor and a footprint of 10 hectares or more is Major. Both initial candidates have map ellipses of about 2.8 hectares and are provisionally Minor. A field review can correct the footprint before campaign authoring. Nearby fuel keeps its own POI and a size tier grants no automatic stock, services or garrison.
+Plopka Base and Military Storage Base appear as Military Installation POIs on Ivanivkova. The survey uses the map's named footprint as a starting estimate. A footprint under 10 hectares is Minor and a footprint of 10 hectares or more is Major. Both initial candidates have map ellipses of about 2.8 hectares and are provisionally Minor. A field review can correct the footprint before campaign authoring. A size tier grants no automatic stock, services or garrison.
+
+An installation absorbs a fuel depot when all of its mapped storage evidence lies within the military footprint or when the observer has approved a specific service point. The resulting POI retains the depot location and fuel tier. On Altis the airport barracks are an identified Minor Military Installation, with the gas station across the road associated with that compound. The runway and passenger facilities retain their separate Airfield POI.
 
 ## Fuel scale and industrial parks
 

@@ -54,6 +54,16 @@ private _rejectedTanks = if (toLower _terrain == "chernarus") then {
 };
 private _unmatched = [];
 private _byKind = createHashMap;
+private _installations = [_models, _terrain] call DCAC_Survey_fnc_findInstallations;
+private _claimedMilitaryModels = createHashMap;
+{
+    {
+        _x params ["_model", "_position"];
+        private _claimed = _claimedMilitaryModels getOrDefault [_model, []];
+        _claimed pushBack _position;
+        _claimedMilitaryModels set [_model, _claimed];
+    } forEach (_x select 2);
+} forEach _installations;
 private _sites = _runways apply {
     _x params ["_path", "_position", "_points", "_direction"];
     ["airfield", _position, [[_path, _position]], ["airfield"], "", [_points, _direction]]
@@ -70,6 +80,7 @@ private _airfieldSupportModels = [
 {
     private _path = _x;
     private _positions = _y;
+    if (_path in _claimedMilitaryModels) then {_positions = _positions - (_claimedMilitaryModels get _path)};
     if (_path == "ca\misc\fuel_tank_big.p3d" && {_rejectedTanks isNotEqualTo []}) then {
         private _rejected = _positions select {
             private _position = _x;
@@ -238,5 +249,6 @@ private _candidates = [];
     _site set [4, _tier];
 } forEach _candidates;
 private _industry = [_candidates] call DCAC_Survey_fnc_findIndustrialParks;
-private _reviewed = [_industry, _towns, _terrain] call DCAC_Survey_fnc_reconcileSettlements;
+private _reviewed = [_industry + _installations, _towns, _terrain] call DCAC_Survey_fnc_reconcileSettlements;
+_reviewed set [0, [_reviewed select 0, _terrain] call DCAC_Survey_fnc_mergeInstallationFuel];
 [(_reviewed + [_terrain]) call DCAC_Survey_fnc_mergeTownFuel, _unmatched]

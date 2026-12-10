@@ -81,12 +81,28 @@ if (count _largeBaseResult != 1 || {(_largeBaseResult select 0 select 0) != "mil
     throw "major military installation footprint was not recognized";
 };
 diag_log "[DCAC SURVEY TEST] PASS: minor and major military installation footprint tiers";
-if (worldName == "Altis" && {
-    (_candidates findIf {(_x select 0) == "fuel_depot" && {(_x select 1) distance2D [15297.2,17565.9] <= 5}}) < 0
-}) then {
-    throw "Gravia airport barracks fuel was not kept standalone";
+private _fuelSite = ["fuel_depot", [21150,10830], [["fuel",[21150,10830]]], ["fuel_depot"], "major"];
+private _outside = ["fuel_depot", [21500,10830], [["fuel",[21500,10830]]], ["fuel_depot"], "minor"];
+private _mergedInstallation = [_largeBaseResult + [_fuelSite, _outside], "Ivanivokova"] call DCAC_Survey_fnc_mergeInstallationFuel;
+if (count _mergedInstallation != 2 || {(_mergedInstallation select 1) isNotEqualTo _outside} ||
+    {(_mergedInstallation select 0 select 3) isNotEqualTo ["fuel_depot"]} ||
+    {(_mergedInstallation select 0 select 5 select 4) isNotEqualTo [[[21150,10830],"major"]]}) then {
+    throw "installation lost its inside fuel service or incorrectly absorbed the outside depot";
 };
-diag_log "[DCAC SURVEY TEST] PASS: reviewed airport deduplication and barracks fuel separation";
+if (worldName == "Altis") then {
+    private _station = [15297.2,17565.9];
+    private _barracks = _candidates select {
+        (_x select 0) == "military_installation" && {(_x select 5 select 0) == "Altis Airport Barracks"}
+    };
+    if (count _barracks != 1 ||
+        {(_barracks select 0 select 4) != "minor"} ||
+        {((_barracks select 0 select 5 select 4) findIf {(_x select 0) distance2D _station <= 5}) < 0} ||
+        {(_candidates findIf {(_x select 0) == "fuel_depot" && {(_x select 1) distance2D _station <= 5}}) >= 0} ||
+        {(_towns findIf {((_x select 5 select 4) findIf {_x distance2D _station <= 5}) >= 0}) >= 0}) then {
+        throw "airport barracks and its fuel station did not resolve to one military POI";
+    };
+};
+diag_log "[DCAC SURVEY TEST] PASS: reviewed airport deduplication and military installation fuel grouping";
 private _checkModels = createHashMapFromArray [
     ["ca\structures_e\ind\ind_oil_mine\ind_oil_pump_ep1.p3d", [[100,100],[380,100],[700,100],[1300,700]]],
     ["ca\structures_e\ind\ind_oil_mine\ind_oil_tower_ep1.p3d", [[410,120]]],

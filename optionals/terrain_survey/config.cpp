@@ -16,6 +16,9 @@ class CfgFunctions {
             class readRunways {};
             class readTowns {};
             class reconcileSettlements {};
+            class installationSite {};
+            class findInstallations {};
+            class mergeInstallationFuel {};
             class mergeTownFuel {};
             class classify {};
             class findIndustrialParks {};
