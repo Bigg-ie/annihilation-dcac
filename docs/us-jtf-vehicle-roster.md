@@ -2,6 +2,10 @@
 
 This first roster pass expands the conventional joint task force beyond the A3UE SOF source. It covers the platforms a campaign can draw from. The theater decides starting quantities, crews, readiness and deployment locations. Alternate skins, loadouts and provider substitutions use the same campaign slot.
 
+## Standard JTF mod list
+
+Use CBA, the four RHS packs, and [3CB Factions](https://steamcommunity.com/sharedfiles/filedetails/?id=1673456286) (`1673456286`). ACE is part of the tested preset. 3CB Factions provides the Osprey, AAVP-7A1, LAV-25 family, and MTVR family. Keep the Firewill AWS and airframe dependencies for the approved aviation roster. CUP remains outside the standard preset.
+
 ## Army and joint ground fleet
 
 | Function | Platform | Baseline class or provider |
@@ -19,18 +23,18 @@ This first roster pass expands the conventional joint task force beyond the A3UE
 
 ## Marine ground and amphibious fleet
 
-Use RHS for the Marine M-ATV and HIMARS. RHS also contains an M1A1 FEP Abrams class (`rhsusf_m1a1fep_wd`), available for scenarios that call for that variant. The installed RHS packs were checked for Osprey, AAV and LAV-25 definitions. The resolved providers for those slots are in the table.
+Use RHS for the Marine M-ATV and HIMARS. RHS also contains an M1A1 FEP Abrams class (`rhsusf_m1a1fep_wd`), available for scenarios that call for that variant. Use 3CB Factions for the additional vehicles below. Where a source vehicle is configured for the AAF or Cold War U.S. faction, use the JTF’s Marine crew and select suitable markings before the platform enters service.
 
 | Function | Platform | Class or provider |
 | --- | --- | --- |
 | Protected mobility | M1240A1 M-ATV, unarmed and M2 | RHS `rhsusf_m1240a1_usmc_wd`, `rhsusf_m1240a1_m2_usmc_wd` |
 | Rocket artillery | M142 HIMARS | RHS `rhsusf_M142_usmc_WD` |
-| Light armor and command | LAV-25 and LAV command variant | Optional CUP Vehicles `CUP_B_LAV25_USMC`, `CUP_B_LAV25_HQ_USMC` |
-| Amphibious personnel transport | AAVP7A1 | Optional CUP Vehicles `CUP_B_AAV_USMC`. Verify AI water entry, shore exit and crew positions. |
-| Marine sustainment | Mk23 MTVR family | Optional CUP Vehicles `CUP_B_MTVR_USMC`, `CUP_B_MTVR_Ammo_USMC`, `CUP_B_MTVR_Refuel_USMC`, `CUP_B_MTVR_Repair_USMC`. FMTV and HEMTT cover the same logistics roles in the baseline fleet. |
+| Light armor and command | LAV-25 and LAV command variant | 3CB `UK3CB_CW_US_B_LATE_LAV25`, `UK3CB_CW_US_B_LATE_LAV25_HQ` |
+| Amphibious personnel transport | AAVP-7A1 | 3CB `UK3CB_AAF_B_AAV`. Verify AI water entry, shore exit and crew positions. |
+| Marine sustainment | MTVR cargo, ammo, fuel, repair and recovery | 3CB `UK3CB_AAF_B_MTVR_Closed`, `UK3CB_AAF_B_MTVR_Reammo`, `UK3CB_AAF_B_MTVR_Refuel`, `UK3CB_AAF_B_MTVR_Repair`, `UK3CB_AAF_B_MTVR_Recovery`. Validate the recovery feature before assigning its campaign service. |
 | Mobile air defense | LAV-AD | Prefer the installed [MDE LAV-AD](https://steamcommunity.com/sharedfiles/filedetails/?id=3819773621) when loaded. Its public class `LAVAD_B_LAV_AD` resolved in the dedicated-server probe. |
 
-The vehicle list leaves an exact ACV and dedicated recovery vehicle as open provider searches. A repair truck can cover in-game field repair. Towing and recovery need their own verification before assigning those capabilities.
+An exact ACV remains a provider gap. The MTVR recovery candidate fills the roster slot pending functional verification.
 
 ## Aviation
 
@@ -40,7 +44,7 @@ The vehicle list leaves an exact ACV and dedicated recovery vehicle as open prov
 | Army utility and medevac | UH-60M Black Hawk and UH-60M MEV | RHS `RHS_UH60M`, `RHS_UH60M_MEV2` |
 | Army heavy lift | CH-47F Chinook | RHS `RHS_CH_47F`, `RHS_CH_47F_cargo` |
 | Marine attack and utility | AH-1Z Viper and UH-1Y Venom | RHS `RHS_AH1Z`, `RHS_UH1Y` |
-| Marine heavy lift and tiltrotor | CH-53E Super Stallion and MV-22B Osprey | RHS `rhsusf_CH53E_USMC`; optional CUP `CUP_B_MV22_USMC` |
+| Marine heavy lift and tiltrotor | CH-53E Super Stallion and V-22 Osprey | RHS `rhsusf_CH53E_USMC`; 3CB `UK3CB_AAF_B_Osprey_G` (grey) and `UK3CB_AAF_B_Osprey_VIV_Transport` (vehicle cargo candidate) |
 | SOF rotary wing | MH-6M and AH-6M Little Bird; optional MH-47G and MH-60L DAP | RHS `RHS_MELB_MH6M`, `RHS_MELB_AH6M`; TF373 `TF373_SOAR_MH47G_EasyActions`; SOAR MH60 with Fix `SOAR_MH60L_DAP_RTD` |
 | Tactical and strategic airlift | C-130J Hercules and C-17 Globemaster III | RHS `RHS_C130J`, `RHS_C130J_Cargo`; optional USAF Utility `USAF_C130J`, `USAF_C17` |
 | Tanker and remotely piloted aircraft | KC-135, MQ-9 Reaper and RQ-4A Global Hawk | Optional USAF Utility `usaf_kc135`, `USAF_MQ9`, `USAF_RQ4A`. Verify refueling and sensor behavior before enabling those services. |
@@ -68,6 +72,8 @@ Require dedicated-server tests with the intended RHS, CUP and ACE preset before 
 
 The isolated Windows server loaded RHS with ACE and the optional CUP, USAF, SOAR and LAV-AD providers for the vehicle probe. Separate testing already verified the selected Firewill class names. Config resolution establishes availability and public scope. Ship placement, AI unit movement, transport and service behavior, pylon editing, procurement, locality and save/reload require their own tests on the implemented roster.
 
-The original probe found that the RHS Mk23 MTVR is hidden (`scope = 0`) and the CUP LCAC is restricted in the editor (`scope = 1`). The public CUP Marine MTVR and LCU 1600 replace those candidates in this roster proposal. Start quantities and optional pack choices remain scenario decisions.
+The original probe found that the RHS Mk23 MTVR is hidden (`scope = 0`) and the CUP LCAC is restricted in the editor (`scope = 1`). The standard roster now uses the 3CB MTVR. The CUP LCU 1600 remains an experimental landing craft candidate subject to the CUP compatibility requirement. Start quantities and optional pack choices remain scenario decisions.
 
-The corrected probe reported `15:41:03 "[DCAC INV DONE] checked=66 missing=0"` in `jtf-expanded-655238/arma3server_x64_2026-12-10_15-40-52.rpt`. All 66 checked classes reported public scope. The probe is config evidence. It did not spawn or operate the vehicles.
+The exploratory CUP-inclusive probe reported `15:41:03 "[DCAC INV DONE] checked=66 missing=0"` in `jtf-expanded-655238/arma3server_x64_2026-12-10_15-40-52.rpt`. All 66 checked classes reported public scope. The probe is config evidence. It did not spawn or operate the vehicles.
+
+The follow-up server loaded CBA, the four RHS packs, ACE and 3CB Factions. At 15:55:22, the RPT confirmed all 13 sampled 3CB vehicle classes at public scope and both 3CB provider patches loaded. The only two absent entries were the deliberately unloaded CUP AAV and MV-22 patch checks. Exact summary `[DCAC INV DONE] checked=17 missing=2`. RPT `jtf-3cb-expanded-caa8b3/arma3server_x64_2026-12-10_15-54-49.rpt`.
