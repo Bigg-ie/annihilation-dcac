@@ -57,7 +57,7 @@ Load the optional terrain survey addon in a dedicated survey profile. It writes 
 [] spawn {
     private _inventory = call DCAC_Survey_fnc_inventory;
     private _result = [_inventory] call DCAC_Survey_fnc_classify;
-    [_result select 0, _result select 2] call DCAC_Survey_fnc_showMarkers;
+    [_result select 0] call DCAC_Survey_fnc_showMarkers;
 };
 ```
 
@@ -67,7 +67,7 @@ The first pass queries placed structures and a set of related terrain object cat
 
 Fuel storage defaults to **Minor fuel depot**. Gas stations and small tank groups use this tier. **Major fuel depot** is a reviewed designation for bulk storage serving large industry or oil production. Tank count alone never promotes a depot. The survey can accept reviewed major-depot positions, and requires corroborating nearby industrial or oil-production evidence before it applies the designation. There is currently no reviewed major depot in the bundled survey.
 
-An **Industrial Park** is a parent area around a concentration of facilities. The initial survey suggests a park when an identified factory has at least three compatible sites, at least two site types, at least six matched structures, and a footprint at least 180 meters across. Candidate sites must be within 325 meters of the factory anchor. The boundary is for map review. Member factories, fuel depots, warehouses and rail terminals retain their own roles. The park carries no extra stock or production of its own.
+An **Industrial Park** is one POI representing a concentration of facilities. The survey suggests a park when an identified factory has at least three compatible sites, at least two site types, at least six matched structures, and a footprint at least 180 meters across. Candidate sites must be within 325 meters of the factory anchor. One map marker represents the park and its combined capabilities. The candidate keeps its footprint, structure evidence, facility positions and the highest confirmed fuel tier. Use the park's ID for campaign ownership and objectives, with its constituent services configured under that ID.
 
 ## First-boot terrain cache
 

@@ -195,4 +195,4 @@ private _candidates = [];
     };
     _site pushBack _tier;
 } forEach _candidates;
-[_candidates, _unmatched, [_candidates] call DCAC_Survey_fnc_findIndustrialParks]
+[[_candidates] call DCAC_Survey_fnc_findIndustrialParks, _unmatched]

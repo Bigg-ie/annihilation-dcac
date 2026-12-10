@@ -111,23 +111,26 @@ private _parkModels = createHashMapFromArray [
     ["a3\structures_f\ind\factory\factory_main_f.p3d", [[1000,1000],[1030,1000],[1060,1000]]],
     ["ca\misc\fuel_tank_big.p3d", [[1000,1120],[1020,1130],[2000,2000],[2010,2000],[2020,2000],[2030,2000]]],
     ["ca\structures\rail\rail_station_big\rail_station_big.p3d", [[1180,1130]]],
+    ["a3\structures_f_exp\industrial\port\warehouse_01_f.p3d", [[1050,1030]]],
     ["ca\structures\house\a_hospital\a_hospital.p3d", [[1080,1150]]]
 ];
 private _parkResult = [_parkModels, "Altis", [[1000,1120],[2000,2000]]] call DCAC_Survey_fnc_classify;
-_parkResult params ["_parkSites", "_parkUnmatched", "_parks"];
-private _members = (_parks param [0, []]) param [2, []];
-private _types = _members apply {(_parkSites select _x) select 0};
-private _fuelTiers = (_parkSites select {(_x select 0) == "fuel_depot"}) apply {_x select 4};
-if (count _parks != 1 || {count _parkSites != 5} || {count _members != 3} ||
-    {"hospital" in _types} || {count (_types arrayIntersect ["industrial","rail_station","fuel_depot"]) != 3} ||
-    {_fuelTiers isNotEqualTo ["major", "minor"]}) then {
-    throw "industrial park membership or minor/major fuel rules failed";
+private _parkSites = _parkResult select 0;
+private _siteTypes = _parkSites apply {_x select 0};
+private _park = (_parkSites select {(_x select 0) == "industrial_park"}) param [0, []];
+private _facilities = (_park param [5, []]) param [1, []];
+if (_siteTypes isNotEqualTo ["fuel_depot","hospital","industrial_park"] ||
+    {count _facilities != 3} ||
+    {count (_park select 2) != 7} ||
+    {(_park select 3) isNotEqualTo ["fuel_depot","industrial","warehouse","rail_station"]} ||
+    {(_park select 4) != "major"} || {(_parkSites select 0 select 4) != "minor"}) then {
+    throw "industrial park did not replace its facilities and retain their evidence, capabilities and fuel tier";
 };
 private _tierDefault = ([_parkModels, "Altis"] call DCAC_Survey_fnc_classify) select 0;
-if ((_tierDefault findIf {(_x select 0) == "fuel_depot" && {(_x select 4) != "minor"}}) >= 0) then {
+if ((_tierDefault findIf {"fuel_depot" in (_x select 3) && {(_x select 4) != "minor"}}) >= 0) then {
     throw "fuel storage was promoted without reviewed approval";
 };
-diag_log "[DCAC SURVEY TEST] PASS: minor and reviewed major fuel tiers, industrial park retains member sites";
+diag_log "[DCAC SURVEY TEST] PASS: industrial park is a single POI with combined capabilities and fuel tier";
 
 private _slot = DCAC_session get "slot";
 private _key = "DCAC_terrainSurvey_" + toLower worldName;

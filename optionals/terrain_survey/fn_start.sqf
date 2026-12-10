@@ -19,12 +19,12 @@ if (!isDedicated || {missionName == ""} || {worldSize <= 0}) exitWith {};
         saveProfileNamespace;
     };
     private _result = [_models] call DCAC_Survey_fnc_classify;
-    _result params ["_candidates", "_unmatched", "_parks"];
+    _result params ["_candidates", "_unmatched"];
     {diag_log format ["[DCAC SURVEY] candidate %1", _x]} forEach _candidates;
     {diag_log format ["[DCAC SURVEY] unmatched %1", _x]} forEach _unmatched;
-    {diag_log format ["[DCAC SURVEY] industrial park %1", _x]} forEach _parks;
+    private _parks = {(_x select 0) == "industrial_park"} count _candidates;
     private _source = if (_cached) then {"cache"} else {["uncached scan","scan"] select _cacheable};
     DCAC_terrainSurvey = [_source, _models, _result];
     diag_log format ["[DCAC SURVEY] ready terrain=%1 source=%2 models=%3 candidates=%4 unmatched=%5 seconds=%6 parks=%7",
-        worldName, _source, count _models, count _candidates, count _unmatched, diag_tickTime - _started, count _parks];
+        worldName, _source, count _models, count _candidates, count _unmatched, diag_tickTime - _started, _parks];
 };

@@ -8,7 +8,7 @@ Catalog and first adapter layout for [issue #11](https://github.com/Bigg-ie/anni
 | Resources | Lumber mill | Supplies construction and reconstruction materials. | Mapped sawmill or timber-processing site and material output |
 | Resources | Farm | Supplies food for civilian relief or sustainment when those mechanics use it. | Farm footprint and product type |
 | Industry | Oil refinery | Converts crude or a scenario-specified feedstock into usable fuel. | Mapped refinery site and configured feedstock |
-| Industry | Industrial Park | Groups a concentration of industrial facilities for map display and objectives. Member operations retain their own stock and production. | Reviewed boundary and member site IDs |
+| Industry | Industrial Park | One map POI and campaign site that provides the combined services of its facilities. | Reviewed boundary, capability tags and facility service points |
 | Industry | Factory | Produces or repairs equipment according to its configured capabilities. | Mapped industrial site and production capability tags |
 | Storage | Fuel depot | Minor depots provide local fuel access. Major depots represent reviewed bulk industrial storage. | Fuel-storage evidence and reviewed scale |
 | Storage | Weapons depot | Stores and issues weapons and ammunition. | Mapped storage facility and storage capabilities |
