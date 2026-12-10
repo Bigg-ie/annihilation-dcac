@@ -44,16 +44,34 @@ The **M8541 3–12×** (`rhsusf_acc_M8541`) is the default for the conventional 
 
 The optic check confirmed all five classes and their SR-25 compatibility in `jtf-dmr-optic-expanded-516d4c/arma3server_x64_2026-12-10_16-37-58.rpt`. Verify the selected scope and bipod are both mounted when the kit spawns.
 
-## Clothing and role equipment
+## Clothing and protection
 
-| Kit layer | Army | Marines |
+| Slot | Army | Marines |
 | --- | --- | --- |
-| Uniform and protection | OCP uniform `rhs_uniform_cu_ocp`, ACH `rhsusf_ach_helmet_ocp`, rifleman or medic SPCS `rhsusf_spcs_ocp_rifleman` / `rhsusf_spcs_ocp_medic`. | Woodland MARPAT/FROG `rhs_uniform_FROG01_wd`, MARPAT-covered LWH `rhsusf_lwh_helmet_marpatwd`, and coyote-toned carrier candidates `rhsusf_mbav_rifleman` / `rhsusf_mbav_medic`. |
-| Pack | Eagle A-III in OCP `rhsusf_assault_eagleaiii_ocp`. | Eagle A-III in coyote `rhsusf_assault_eagleaiii_coy`. |
-| Common equipment | Map, compass, watch and radio. Assign GPS, M24 binoculars, AN/PVS-14 and weapon-mounted accessories by role and scenario. | Same common equipment pool. Keep appearance and assigned equipment role-specific. |
-| Specialists | ACE individual medical supplies, an expanded medic kit, and engineer tools or detector where required. | ACE individual medical supplies, an expanded corpsman kit, and engineer tools or detector where required. |
+| Uniform | OCP combat uniform (`rhs_uniform_cu_ocp`). | Woodland MARPAT/FROG (`rhs_uniform_FROG01_wd`) or desert MARPAT/FROG (`rhs_uniform_FROG01_d`), according to the scenario. |
+| Helmet | OCP ACH (`rhsusf_ach_helmet_ocp`). Use the headset version (`rhsusf_ach_helmet_headset_ocp`) for leader and radio kits that call for it. | MARPAT-covered LWH in woodland (`rhsusf_lwh_helmet_marpatwd`) or desert (`rhsusf_lwh_helmet_marpatd`). |
+| Armor and load carriage | SPCS variants for rifleman, squad leader, grenadier, SAW gunner, machine gunner and medic. The `rhsusf_spcs_ocp_` suffixes are `rifleman`, `squadleader`, `grenadier`, `saw`, `machinegunner` and `medic`. | MBAV variants. Use `rhsusf_mbav_rifleman`, `rhsusf_mbav_grenadier`, `rhsusf_mbav_mg`, and `rhsusf_mbav_medic` for the respective role kits. |
+| Backpack | OCP Eagle A-III (`rhsusf_assault_eagleaiii_ocp`). | Coyote Eagle A-III (`rhsusf_assault_eagleaiii_coy`). |
+| Eye and ear protection | RHS clear or dark eye protection (`rhs_googles_clear`, `rhs_googles_black`) and ACE earplugs (`ACE_EarPlugs`). | Same eye and ear protection pool. |
 
-Exact carried quantities, starting stock, radio add-ons and night equipment availability are scenario decisions. Build supply inventories around the selected magazine classes, so a role and its resupply use the same identifiers. Keep loaded magazines, spare ammunition, and specialist kits distinct when testing capacity.
+Use the empty backpack class and issue its contents explicitly. Give small packs or extra storage to roles according to their issued equipment. Helmet, armor, eyewear, and load capacity are separate checks when spawning the kit.
+
+## Gear by role
+
+| Role | Equipment |
+| --- | --- |
+| All infantry | Map, compass, watch, and radio (`ItemMap`, `ItemCompass`, `ItemWatch`, `ItemRadio`). Individual ACE dressings, packing bandages, and tourniquet (`ACE_fieldDressing`, `ACE_packingBandage`, `ACE_tourniquet`). |
+| Team and squad leadership | Add navigation and observation as the scenario needs them. `ItemGPS`, `ACE_MapTools`, and M24 binoculars (`rhsusf_bino_m24`) are available. |
+| Radio operator | RHS AN/PRC-152 (`rhsusf_radio_anprc152`) is a candidate radio item. Keep the baseline radio independent of a radio add-on. Validate channel and long-range features separately if the scenario selects TFAR. |
+| Night-capable roles | RHS AN/PVS-14 (`rhsusf_ANPVS_14`) for the roles the scenario equips for night play. |
+| Medic and corpsman | Carry the common supplies plus a larger treatment kit. ACE medical configuration governs access to morphine, epinephrine, saline, and surgical equipment (`ACE_morphine`, `ACE_epinephrine`, `ACE_salineIV_500`, `ACE_surgicalKit`). Test the medic trait and server medical settings in-game. |
+| Engineer and EOD | Select `ToolKit`, `MineDetector`, `ACE_EntrenchingTool`, and `ACE_DefusalKit` according to supported campaign tasks. |
+| Designated marksman | Assign `ACE_RangeCard` where it fits the role. Keep the selected DMR optic and bipod in the weapon configuration. |
+| Observer | Binoculars or a rangefinder. A designated observer may carry `Laserdesignator` and `Laserbatteries` when the scenario enables that role. |
+
+Keep exact item counts and specialist authorizations with the scenario and verify the intended contents fit the selected uniform, vest, and backpack. Aircrew and SOF gear remain separate roster passes.
+
+The isolated RHS, CBA, and ACE gear probe resolved all 46 selected classes at public scope. RPT `jtf-gear-expanded-db71e5/arma3server_x64_2026-12-10_16-40-03.rpt` reported `16:40:11 "[DCAC INV DONE] checked=46 missing=0"`. This verifies config availability. Full kit application, storage, and role behavior still need an in-mission test.
 
 ## Verification
 
