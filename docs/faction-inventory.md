@@ -72,6 +72,20 @@ Ship DCAC-authored roster data and reference classes from installed providers. T
 | Tier One Weapons | The listing restricts asset reuse and reuploads without written permission. Inventory the identifiers and keep assets external. Use RHS alternatives for the baseline DCAC kit. [Author's terms](https://steamcommunity.com/workshop/filedetails/?id=2268351256) |
 | VME, LZB, 3CB, RKSL, NIArms and supplemental providers | Keep the Workshop dependencies external. This audit grants no permission to repackage their assets. Source redistribution permission was not established for the identified assets. [VME](https://steamcommunity.com/workshop/filedetails/?id=1562282342) · [LZB](https://steamcommunity.com/workshop/filedetails/?id=2364111939) · [3CB](https://steamcommunity.com/workshop/filedetails/?id=1673456286) · [RKSL](https://steamcommunity.com/workshop/filedetails/?id=1661066023) |
 
+## Follow-up verification
+
+A focused Windows dedicated-server probe with RHS, ACE and the listed aviation providers reported `[DCAC INV DONE] checked=16 missing=1` at 15:25:54 in `gap-expanded-cf412b/arma3server_x64_2026-12-10_15-25-47.rpt`. The only missing class was the old unarmed M1239 Deploy reference. These checks establish config availability. Spawning, live firing, and AWS pylon editing remain in-game acceptance tests.
+
+| Entry | Roster mapping and remaining test |
+| --- | --- |
+| M1239 SOCOM MRAP | Use the standard unarmed `rhsusf_m1239_socom_d` for the unarmed transport slot. The armed M2 and Mk 19 Deploy variants are available in their existing roles. |
+| M252 81 mm smoke | Use `8Rnd_82mm_Mo_Smoke_white`. The RHS M252 weapon config explicitly lists this vanilla magazine with RHS and ACE loaded. Keep `rhs_12Rnd_m821_HE` for HE. Verify firing and the smoke effect in-game. |
+| A-10C, F-15E, F-15EX, F-22 | Verified `FIR_A10C_Blank`, `FIR_F15E_Blank`, `FIR_F15EX_Blank`, and `FIR_F22_Blank3`. |
+| F/A-18E and F/A-18F | Both variants resolve from the installed Firewill Super Hornet pack (`1600297734`): `FIR_FA18E` and `FIR_FA18F_Blank`. The addon declares FIR AWS. |
+| F-35 | Two installed options resolved. Firewill `FIR_F35B_Standard` uses AWS, and USAF Fighters `USAF_F35A` provides the A model. The selected subtype remains open. |
+| F-16V | The installed Firewill aircraft is an F-16C. The exact F-16V Viper remains pending. Lordperal's Workshop F-16V requires Vehicle Interaction System and was absent from the installed preset. FIR AWS integration is unverified. [F-16V candidate](https://steamcommunity.com/sharedfiles/filedetails/?id=3392051103) |
+| M224 60 mm | The ACE Workshop candidate was absent from the installed preset. Keep it optional pending assembly, firing and AI crew checks with the intended ACE settings. [M224 candidate](https://steamcommunity.com/workshop/filedetails/?id=2472780935) |
+
 ## Dedicated-server evidence
 
 The local Windows Arma 3 dedicated executable ran a disposable loopback preStart probe with separate profiles. Each run checked 401 roster, pool and class combinations, including direct vehicle pools, sampled weapons and magazines, template patch gates and base formation presence. RHS group paths and their unit entries were printed separately. Counts include repeated references across the four SOF climates and deliberately absent optional packs. The probe checked config resolution and public vehicle scope. Spawn behavior, generated SOF/AFRF loadouts, multiplayer locality and aircraft handling remain acceptance checks for the production rosters.
@@ -82,7 +96,7 @@ The local Windows Arma 3 dedicated executable ran a disposable loopback preStart
 | Authored template baseline | `baseline-ef0a60/arma3server_x64_2026-12-10_14-48-33.rpt` | All 15 patch gates and all 47 sampled PLA checks resolved. Out-of-preset SOF classes exposed the implicit dependencies above. |
 | Expanded and corrected probe | `expanded-bf3779/arma3server_x64_2026-12-10_14-50-24.rpt` | `[DCAC INV DONE] checked=401 missing=8` at 14:51:03 on Arma 3 2.22.154089. Four climate scripts each reference the same two missing identifiers. |
 
-The final expanded run still reports `rhsusf_m1239_Deploy_socom_d` and `rhs_12Rnd_m821_ILLUM` as missing. The standard `rhsusf_m1239_socom_d` and `rhs_12Rnd_m821_HE` resolve. Select the standard vehicle and identify a compatible smoke round before exposing mortar smoke. The source places the missing illumination-named class in its smoke pool. The final probe checks both mortar references under `CfgMagazines`. Earlier exploratory passes treated those two keys as vehicle pools, so their aggregate missing totals are excluded from the comparison.
+The final expanded run still reports `rhsusf_m1239_Deploy_socom_d` and `rhs_12Rnd_m821_ILLUM` as missing. The standard `rhsusf_m1239_socom_d` and `rhs_12Rnd_m821_HE` resolve. The follow-up above verifies the standard vehicle and identifies the compatible smoke magazine. The source places the missing illumination-named class in its smoke pool. The final probe checks both mortar references under `CfgMagazines`. Earlier exploratory passes treated those two keys as vehicle pools, so their aggregate missing totals are excluded from the comparison.
 
 Logs are under the local `annihilation-smoke-runs/faction-inventory-20261210` directory. The production follow-up should verify a representative instance of each role, group and asset with the selected server preset, then exercise unsupported optional packs and the fallback roster. That work belongs in #15 and #16.
 
