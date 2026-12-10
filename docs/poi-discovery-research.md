@@ -65,7 +65,7 @@ The first pass queries placed structures and a set of related terrain object cat
 
 ## Airports and airfields
 
-Survey the primary and secondary instrument landing approaches authored in `CfgWorlds`. Each configured approach supplies an Airfield candidate even when the scanner sees no terminal. An exact airport model within 350 meters of the nearest approach or taxi point joins that airfield. Several CUP hangar and control-tower models also corroborate an approach when nearby. Distant military structures remain unmatched, and distinctive airport buildings still provide review candidates on maps with incomplete runway configuration.
+Survey the primary and secondary instrument landing approaches authored in `CfgWorlds`. Each configured approach supplies an Airfield candidate even when the scanner sees no terminal. Distinctive airport buildings join the nearest approach when they fall within 650 meters of its threshold or a taxi point. This accommodates large airports with buildings across aprons or parallel runways. Several CUP hangar and control-tower models also corroborate an approach within 350 meters. Distant military structures remain unmatched, and distinctive airport buildings still provide review candidates on maps with incomplete runway configuration.
 
 The approach position and taxi points are survey evidence. Scenario authors define aircraft spawn points and validate available services. Unconfigured runways without recognized buildings still need independent terrain review.
 

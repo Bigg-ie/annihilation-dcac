@@ -82,12 +82,14 @@ private _airfieldSupportModels = [
     if (_positions isEqualTo []) then {continue};
     private _kind = _rules getOrDefault [_path, ""];
     if (_runways isNotEqualTo [] && {_kind == "airfield" || {_path in _airfieldSupportModels}}) then {
+        // Distinctive airport buildings can sit across aprons or parallel runways.
+        private _radius = [350,650] select (_kind == "airfield");
         _positions = +_positions;
         _positions sort true;
         _positions = _positions select {
             private _position = _x;
             private _nearest = -1;
-            private _limit = 350;
+            private _limit = _radius;
             {
                 private _runwayIndex = _forEachIndex;
                 {

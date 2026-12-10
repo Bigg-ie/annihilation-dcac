@@ -4,11 +4,11 @@ if (isNil "DCAC_terrainSurvey") then {throw "terrain survey did not complete"};
 DCAC_terrainSurvey params ["_source", "_inventory", "_result"];
 _result params ["_candidates", "_unmatched"];
 if (_candidates isEqualTo [] || {_unmatched isEqualTo []}) then {throw "missing live terrain survey evidence"};
-if ((_candidates findIf {(_x select 0) == "airfield"}) < 0) then {throw "airfield model was missed"};
-private _liveRunways = {(_x select 0) == "airfield" && {count _x == 6}} count _candidates;
+private _liveAirfields = _candidates select {(_x select 0) == "airfield"};
+private _liveRunways = {count _x == 6} count _liveAirfields;
 private _expectedRunways = [1,6] select (worldName == "Altis");
-if (_liveRunways != _expectedRunways) then {
-    throw format ["configured airfields expected %1 got %2", _expectedRunways, _liveRunways];
+if (_liveRunways != _expectedRunways || {count _liveAirfields != _expectedRunways}) then {
+    throw format ["expected %1 configured airfields, got %2 with runways and %3 total", _expectedRunways, _liveRunways, count _liveAirfields];
 };
 private _runways = [
     ["CfgWorlds/Test/ilsPosition", [1000,1000], [[1000,1000],[1700,1000]], [0,0.08,1]],
@@ -17,12 +17,12 @@ private _runways = [
 ];
 private _runwayModels = createHashMapFromArray [
     ["a3\structures_f\ind\airport\airport_tower_f.p3d", [[1675,1010],[7000,7000]]],
-    ["a3\structures_f\ind\airport\airport_center_f.p3d", [[1730,1000],[2030,1000]]],
+    ["a3\structures_f\ind\airport\airport_center_f.p3d", [[1730,1000],[2030,1000],[1550,1450]]],
     ["ca\structures_e\mil\mil_hangar_ep1.p3d", [[1650,1010],[9000,9000]]]
 ];
 private _airfields = [_runwayModels, "Test", [], _runways] call DCAC_Survey_fnc_classify;
 _airfields params ["_airfieldSites", "_airfieldUnmatched"];
-if (count _airfieldSites != 4 || {(_airfieldSites apply {count (_x select 2)}) isNotEqualTo [4,2,1,1]} ||
+if (count _airfieldSites != 4 || {(_airfieldSites apply {count (_x select 2)}) isNotEqualTo [5,2,1,1]} ||
     {count _airfieldUnmatched != 1} || {(_airfieldUnmatched select 0 select 2) isNotEqualTo [9000,9000]}) then {
     throw "runway-only, merged airport buildings, CUP hangar exclusion or model-only fallback failed";
 };
