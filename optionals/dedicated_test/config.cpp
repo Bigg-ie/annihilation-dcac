@@ -17,6 +17,10 @@ class CfgFunctions {
             class checkSupport {};
             class checkDistricts {};
             class checkReservations {};
+            class checkCommand {};
+            class checkEngagement {};
+            class checkSlots {};
+            class checkDistrictSlot {};
         };
     };
 };

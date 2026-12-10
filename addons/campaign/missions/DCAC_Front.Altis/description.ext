@@ -17,11 +17,30 @@ class Params {
         texts[] = {"Original observer fixture", "U.S. joint / Russian forces", "U.S. joint / Chinese PLA"};
         default = 0;
     };
+    class DCAC_CampaignSlot {
+        title = "Dedicated campaign save";
+        values[] = {0, 1, 2};
+        texts[] = {"Temporary (no save)", "Altis Alpha", "Altis Bravo"};
+        default = 0;
+    };
     class DCAC_CommandMode {
         title = "Campaign command";
-        values[] = {0, 1};
-        texts[] = {"Clock regression (one reserve)", "Two War Masters"};
+        values[] = {0, 1, 2, 3};
+        texts[] = {"Clock regression (one reserve)", "Two War Masters", "BLUFOR command prototype", "Gravia engagement"};
         default = 1;
+    };
+};
+
+class CfgRemoteExec {
+    class Functions {
+        mode = 1;
+        jip = 0;
+        class DCAC_fnc_requestCommand {allowedTargets = 2;};
+        class DCAC_fnc_showCommand {allowedTargets = 1;};
+    };
+    class Commands {
+        mode = 0;
+        jip = 0;
     };
 };
 

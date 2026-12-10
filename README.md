@@ -27,7 +27,15 @@ A valid reservation dispatches once and arrives 30 occupied seconds later. A rep
 starts a fresh reservation interval. Releasing a reservation makes the stock available
 again. The depot balance falls only when the formation departs.
 
-For release verification, run the six Altis combinations against one signed package.
+In **BLUFOR command prototype**, the district option starts the west reserve idle.
+Claiming command gives the player the next free assignment. Existing district orders
+keep their formation, dispatch time and arrival queue. After handback the AI reviews
+again at the next 15-second boundary. Alpha and Bravo retain each side's reports,
+plan revision and depot reservations across restarts. A restarted server returns
+command to the AI and resumes the saved campaign configuration.
+
+Run the six Altis combinations, command and engagement modes, named-slot restart
+cases and storage recovery against one signed package.
 Use the existing release directory for a build that has already been packaged.
 
 ```powershell
@@ -45,8 +53,7 @@ scenario parameters and pass markers. It runs every remaining combination even i
 Each dedicated run includes the campaign clock, War Master, support, district and
 reservation regression suites. Client join, leave and map observation are separate
 checks for an occupied server. Record them against the same build when a signed-in
-client is available. The command map, engagement, playtest metrics and named-slot tests
-belong to builds containing those features.
+client is available. Client-visible command-map and pilot behavior require a signed-in client.
 
 Open one issue for a change players can observe or developers can verify. State the expected result and how to reproduce the test. Reference that issue in the pull request. For multiplayer changes, record the terrain, server preset, player count and actual dedicated-server result. Mark anything checked only in the editor accordingly.
 
@@ -64,9 +71,25 @@ Select **Clock regression (one reserve)** under **Campaign command** to repeat t
 
 ### Campaign state and clock
 
+For the command prototype, choose **BLUFOR command prototype** under **Campaign command** on a dedicated server. From a BLUFOR slot, use **Claim BLUFOR command**, then **Order reserve to Gravia**. Open the standard map or use **Open command map**. The reserve's position, assignment, and the latest BLUFOR report on Gravia update automatically, including while the map is open. Nearby labels are drawn on separate rows. Use **Return command to AI** while the move is pending. The reserve should still arrive after the remaining campaign time. The prototype supports one commander and one reserve. Player orders use 30-second travel and the same assignment queue as the AI.
+
 `DCAC_fnc_newAltisFront` creates a server-owned record with stable string IDs for the campaign, locations, formations and orders. Stocks belong to locations and reports belong to each side. A move has an absolute arrival time. Reissuing the same order ID with identical parameters is safe. A server tick drains due orders in arrival order, releases each formation and retains its completed order for inspection. While the mission is running, the clock samples occupancy once per mission second and credits intervals with human players at both ends.
 
 The regression script runs against the same SQF functions as the bundled mission. From the repository root, run `sqfvm -a -v ".|/" --input-sqf tests/campaign.sqf` and look for `DCAC PASS: campaign state and clock`. In-engine acceptance also requires a FASTER session. Join, leave before the arrival, let the empty mission remain running for over 30 seconds, then rejoin. Verify the order finishes only after the remaining active time and a second joining player sees the same marker.
+
+### Gravia engagement
+
+Select **Gravia engagement** under **Campaign command** on Altis. Both reserves reach Gravia after 30 occupied campaign seconds. Join a BLUFOR slot and approach Gravia from the south. The armed test helicopter is marked near the staging area. A second player can fly it while the ground player stays with the patrol.
+
+The server materializes the two detachments within 500 m of a ground player or 2 km of an airborne player. The engagement stays live while anyone remains within 750 m on the ground or 3.5 km in the air. After 90 occupied seconds outside both ranges, the server stores the survivors' positions, facing, and overall damage. Re-enter the area to see the same survivors. The last human disconnecting stores the snapshot immediately and freezes campaign time. The prototype stores this data for the current mission session.
+
+For the player acceptance run, observe a casualty, leave both ranges until the RPT records retirement, and return to confirm the casualty stays gone. Then have the pilot turn away and come back while the ground player stays nearby. Check that the RPT retains the same live generation. Look for `[DCAC ENGAGEMENT]` for spawns, casualties and snapshot positions.
+
+### Named campaign saves
+
+On a dedicated server, set **Dedicated campaign save** to **Altis Alpha** or **Altis Bravo** in the mission parameters. Both use the same Altis mission with independent ownership, stock, orders, and campaign time. Select **Temporary (no save)** for a fresh prototype run.
+
+Keep the same FASTER profile name, profile directory, campaign command mode, and slot to resume. The server creates an initial checkpoint, saves on the last player's departure, and checkpoints every 60 occupied campaign seconds when there is no live engagement. While an engagement is live, periodic saves wait until it can be stored safely. A save from an incompatible build or mode blocks startup and reports the reason under `[DCAC SAVE]` in the RPT. See [campaign storage and FASTER recovery](docs/campaign-storage.md).
 
 ### Dedicated smoke test on Windows
 
@@ -78,4 +101,4 @@ Use an existing Arma 3 dedicated-server installation. From the extracted smoke-t
 
 Substitute the path to your server executable. The kit includes the campaign mod and a server-only test addon. From a source checkout, build with `hemtt build --no-bin` and run `tests\Run-DedicatedSmoke.ps1` with `-ModPath .hemttout\build`. The launcher uses a fresh temporary profile, local loopback and port 24820 (override with `-Port`). It stops its own process at completion and prints the RPT directory. The existing FASTER profile is separate.
 
-Arma loads the normal Altis scenario. The test addon runs the regression cases against the engine-registered SQF functions on independent campaign records, then checks the live campaign after 35 seconds with no players. A passing RPT shows `[DCAC TEST] PASS`. A failed assertion, script error, early exit or timeout fails the launcher. Multiplayer join/leave and client-visible marker replication still need a client connection.
+Arma loads the normal Altis scenario. The test addon runs the regression cases against the engine-registered SQF functions on independent campaign records, then checks the live campaign after 35 seconds with no players. A passing RPT shows `[DCAC TEST] PASS`. A failed assertion, script error, early exit or timeout fails the launcher. Add `-GraviaEngagement` to start the engagement mission mode. The optional test addon drives synthetic observer positions around server-local units to verify persistence and air coverage. Use `-CampaignSlots` to restart one disposable profile through Alpha, Bravo, Alpha, and Bravo. Use `-RunRoot` to retain the isolated RPT under a directory you choose. Player-visible replication and pilot support still need human clients.

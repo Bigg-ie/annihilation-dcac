@@ -16,7 +16,7 @@ if (_id in _orders) exitWith {
 private _formations = _state get "formations";
 if (!(_formationId in _formations) || {!(_destination in (_state get "locations"))}) exitWith {false};
 private _formation = _formations get _formationId;
-if ((_formation get "activeOrder") isNotEqualTo "" ||
+if (("engagement" in _formation) || {(_formation get "activeOrder") isNotEqualTo ""} ||
     {(_formation get "location") isEqualTo _destination} ||
     {_arrival <= (_state get "clock")} || {floor _arrival != _arrival}) exitWith {false};
 
