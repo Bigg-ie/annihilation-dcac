@@ -57,6 +57,7 @@ _unmatched sort true;
 // Link distances are provisional game-map survey settings in meters.
 private _linkDistances = createHashMapFromArray [
     ["airfield", 250],
+    ["fuel_depot", 125],
     ["industrial", 180],
     ["lumber_mill", 140],
     ["mine", 250],

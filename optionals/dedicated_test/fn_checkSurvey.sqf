@@ -34,6 +34,7 @@ if (([_checkModels] call DCAC_Survey_fnc_classify) isNotEqualTo _checks) then {
 // Match two differently named structures in one industry, even past 80 m.
 // Leave the next compound, beyond that industry's link distance, separate.
 private _industryCases = [
+    ["fuel_depot", "ca\misc\fuel_tank_big.p3d", "ca\misc\fuel_tank_small.p3d", 110],
     ["lumber_mill", "ca\structures\ind_sawmill\ind_sawmill.p3d", "dbe1\models_dbe1\pila\pila.p3d", 120],
     ["mine", "ca\structures_e\ind\ind_coltan_mine\ind_coltan_main_ep1.p3d",
         "a3\structures_f_enoch\industrial\mines\mine_01_warehouse_f.p3d", 200],
@@ -72,7 +73,7 @@ if (count _factorySites != 2 ||
     {count (_factorySites select {(_x select 3) isEqualTo ["industrial", "warehouse"]}) != 1}) then {
     throw "shared warehouse incorrectly bridges primary industries";
 };
-diag_log "[DCAC SURVEY TEST] PASS: seven industry groups and warehouse attachment without bridging";
+diag_log "[DCAC SURVEY TEST] PASS: eight industry groups and warehouse attachment without bridging";
 
 private _slot = DCAC_session get "slot";
 private _key = "DCAC_terrainSurvey_" + toLower worldName;
