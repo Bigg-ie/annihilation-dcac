@@ -63,11 +63,13 @@ Use the empty backpack class and issue its contents explicitly. Give small packs
 | All infantry | Map, compass, watch, and radio (`ItemMap`, `ItemCompass`, `ItemWatch`, `ItemRadio`). Individual ACE dressings, packing bandages, and tourniquet (`ACE_fieldDressing`, `ACE_packingBandage`, `ACE_tourniquet`). |
 | Team and squad leadership | Add navigation and observation as the scenario needs them. `ItemGPS`, `ACE_MapTools`, and M24 binoculars (`rhsusf_bino_m24`) are available. |
 | Radio operator | RHS AN/PRC-152 (`rhsusf_radio_anprc152`) is a candidate radio item. Keep the baseline radio independent of a radio add-on. Validate channel and long-range features separately if the scenario selects TFAR. |
-| Night-capable roles | RHS AN/PVS-14 (`rhsusf_ANPVS_14`) for the roles the scenario equips for night play. |
+| All standard Army and Marine infantry | Issue RHS AN/PVS-15 (`rhsusf_ANPVS_15`) with every standard kit and link it to the NVG slot. |
 | Medic and corpsman | Carry the common supplies plus a larger treatment kit. ACE medical configuration governs access to morphine, epinephrine, saline, and surgical equipment (`ACE_morphine`, `ACE_epinephrine`, `ACE_salineIV_500`, `ACE_surgicalKit`). Test the medic trait and server medical settings in-game. |
 | Engineer and EOD | Select `ToolKit`, `MineDetector`, `ACE_EntrenchingTool`, and `ACE_DefusalKit` according to supported campaign tasks. |
 | Designated marksman | Assign `ACE_RangeCard` where it fits the role. Keep the selected DMR optic and bipod in the weapon configuration. |
-| Observer | Binoculars or a rangefinder. A designated observer may carry `Laserdesignator` and `Laserbatteries` when the scenario enables that role. |
+| Observer | Binoculars or a rangefinder. A designated observer may carry the selected designator and its batteries. The JTF designator must provide normal, night-vision, and thermal modes while retaining laser designation. |
+
+The installed RHS and ACE preset resolves the PVS-15 at public scope. The baseline `Laserdesignator` reports `Normal` and `NVG` in its active vision-mode list. Its separate thermal palette field does not enable a thermal mode. Once the observer designator is selected, add the missing modes through a JTF-specific configuration if needed. Preserve the provider's original class and verify cycling modes, laser designation and battery behavior in-game. RPT `jtf-nods-expanded-13dd4f/arma3server_x64_2026-12-10_16-45-34.rpt`.
 
 Keep exact item counts and specialist authorizations with the scenario and verify the intended contents fit the selected uniform, vest, and backpack. Aircrew and SOF gear remain separate roster passes.
 
