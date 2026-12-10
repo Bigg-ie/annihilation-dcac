@@ -39,7 +39,10 @@ private _rules = createHashMapFromArray [
     ["rhsterracore\addons\rhs_structures_public_2\hospital\rhs_hospital_fw.p3d", "hospital"],
     ["rhsterracore\addons\rhs_structures_public_2\hospital\rhs_hospital_lw.p3d", "hospital"],
     ["rhsterracore\addons\rhs_structures_public_2\hospital\rhs_hospital_rw.p3d", "hospital"],
-    ["jbad_structures\ind\ind_coltan_mine\jbad_ind_coltan_main.p3d", "mine"]
+    ["jbad_structures\ind\ind_coltan_mine\jbad_ind_coltan_main.p3d", "mine"],
+    ["jbad_structures\ind\ind_fuelstation\jbad_ind_fuelstation_feed.p3d", "fuel_depot"],
+    ["jbad_structures\ind\ind_oil_mine\jbad_ind_oil_pump.p3d", "oil_extraction"],
+    ["jbad_structures\ind\ind_sawmill\jbad_ind_sawmill.p3d", "lumber_mill"]
 ];
 private _worldRules = if (toLower _terrain == "chernarus") then {
     createHashMapFromArray [["ca\structures\ind_quarry\ind_quarry.p3d", [[12904.23,6267.40], "industrial"]]]
@@ -68,14 +71,16 @@ private _sites = _runways apply {
     _x params ["_path", "_position", "_points", "_direction"];
     ["airfield", _position, [[_path, _position]], ["airfield"], "", [_points, _direction]]
 };
-// These CUP structures can also occur in military compounds. They corroborate
+// These CUP and JBAD structures can also occur in military compounds. They corroborate
 // a configured approach but cannot create an airfield on their own.
 private _airfieldSupportModels = [
     "ca\buildings\hangar_2.p3d",
     "ca\buildings\ss_hangar.p3d",
     "ca\structures\mil\mil_controltower.p3d",
     "ca\structures_e\mil\mil_controltower_ep1.p3d",
-    "ca\structures_e\mil\mil_hangar_ep1.p3d"
+    "ca\structures_e\mil\mil_hangar_ep1.p3d",
+    "jbad_structures\ind\hangar_2\jbad_hangar_2.p3d",
+    "jbad_structures\mil\jbad_mil_controltower.p3d"
 ];
 {
     private _path = _x;
@@ -251,4 +256,6 @@ private _candidates = [];
 private _industry = [_candidates] call DCAC_Survey_fnc_findIndustrialParks;
 private _reviewed = [_industry + _installations, _towns, _terrain] call DCAC_Survey_fnc_reconcileSettlements;
 _reviewed set [0, [_reviewed select 0, _terrain] call DCAC_Survey_fnc_mergeInstallationFuel];
-[(_reviewed + [_terrain]) call DCAC_Survey_fnc_mergeTownFuel, _unmatched]
+private _finalSites = (_reviewed + [_terrain]) call DCAC_Survey_fnc_mergeTownFuel;
+[_finalSites, _models, _unmatched] call DCAC_Survey_fnc_attachJbadEvidence;
+[_finalSites, _unmatched]

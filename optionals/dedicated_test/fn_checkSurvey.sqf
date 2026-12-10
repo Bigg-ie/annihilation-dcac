@@ -103,6 +103,32 @@ if (worldName == "Altis") then {
     };
 };
 diag_log "[DCAC SURVEY TEST] PASS: reviewed airport deduplication and military installation fuel grouping";
+
+private _jbad = createHashMapFromArray [
+    ["jbad_structures\ind\ind_fuelstation\jbad_ind_fuelstation_feed.p3d", [[1020,1010],[2400,2400]]],
+    ["jbad_structures\ind\ind_fuelstation\jbad_ind_fuelstation_build.p3d", [[1025,1010],[2510,2400]]],
+    ["jbad_structures\ind\ind_fuelstation\jbad_ind_fuelstation_sign.p3d", [[1025,1000]]],
+    ["jbad_structures\ind\ind_coltan_mine\jbad_ind_coltan_main.p3d", [[1800,1800]]],
+    ["jbad_structures\ind\ind_coltan_mine\jbad_ind_coltan_conv1_10.p3d", [[1850,1800],[2000,1800]]],
+    ["jbad_structures\ind\hangar_2\jbad_hangar_2.p3d", [[3060,1000],[3500,1000]]],
+    ["jbad_structures\mil\jbad_mil_controltower.p3d", [[3100,1000]]],
+    ["jbad_structures\generalstore\jbad_a_generalstore_01.p3d", [[1030,1030],[5000,5000]]],
+    ["jbad_structures\ind\ind_oil_mine\jbad_ind_oil_pump.p3d", [[7000,7000]]],
+    ["jbad_structures\ind\ind_sawmill\jbad_ind_sawmill.p3d", [[8000,8000]]],
+    ["jbad_structures\ind\ind_sawmill\jbad_ind_sawmillpen.p3d", [[8070,8000]]]
+];
+private _jbadRunways = [["Test/ilsPosition",[3000,1000],[[3000,1000]],[0,0.08,1]]];
+private _jbadResult = [_jbad,"Test",[],_jbadRunways,[_townA]] call DCAC_Survey_fnc_classify;
+_jbadResult params ["_jbadSites","_jbadUnmatched"];
+private _jbadEvidence = _jbadSites apply {[_x select 0,count (_x select 2)]};
+_jbadEvidence sort true;
+if (_jbadEvidence isNotEqualTo [
+    ["airfield",3],["fuel_depot",1],["lumber_mill",2],["mine",2],["oil_extraction",1],["town",4]
+] || {count _jbadUnmatched != 5} || {(_jbadUnmatched findIf {(_x select 1) != 1}) >= 0} ||
+    {(_jbadSites select -1 select 3) isNotEqualTo ["fuel_depot"]}) then {
+    throw "JBAD site evidence was missed, duplicated, or promoted without an anchor";
+};
+diag_log "[DCAC SURVEY TEST] PASS: JBAD primary models and contextual site evidence";
 private _checkModels = createHashMapFromArray [
     ["ca\structures_e\ind\ind_oil_mine\ind_oil_pump_ep1.p3d", [[100,100],[380,100],[700,100],[1300,700]]],
     ["ca\structures_e\ind\ind_oil_mine\ind_oil_tower_ep1.p3d", [[410,120]]],

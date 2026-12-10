@@ -138,4 +138,16 @@ The audit did not identify stand-alone models that establish a fuel depot, refin
 | GameRealisticMap | The plain-text Sahel and Central Europe profiles contain exact P3D paths and grouped model choices. Sahel confirms paths for the `arm_hut01` family. Central Europe includes Arma sawmill and fuel-station models. These are generator presets and do not list every asset in an installed pack or every placement on a generated map. [Sahel preset](https://github.com/jetelain/ArmaRealMap/blob/master/GameRealisticMap.Arma3/Builtin/Sahel.grma3a) · [Central Europe preset](https://github.com/jetelain/ArmaRealMap/blob/master/GameRealisticMap.Arma3/Builtin/CentralEurope.grma3a) |
 | PMC Opteryx and AGS | PMC documents Terrain Builder template sets and separate asset downloads. A template or asset manual is enough to start when available. Verify the template version against a target map before adding legacy rules. [Template libraries](https://pmc.editing.wiki/doku.php?id=arma3%3Aterrain%3Aterrain-builder-templatelibs) · [PMC asset downloads](https://www.pmctactical.org/arma3/downloads.php) |
 
-The public Lythium index is sufficient to seed first-pass JBAD rules. A complete current-pack inventory or an in-engine Lythium survey still needs the relevant installed assets. Treat the GitHub references and local configuration as research inputs and keep project rule data focused on model identifiers and independently reviewed site behavior.
+## JBAD detail
+
+The installed JBAD archives contain 1,020 model files. The dedicated Lythium survey placed 115 of those model paths in the scanned terrain object categories. The classifier distinguishes direct site evidence from structures that need an existing site nearby.
+
+| Family | Survey treatment |
+| --- | --- |
+| Fuel station | A working pump model creates a minor fuel candidate. Its building or shed can attach within 35 m. The sign stays unmatched. |
+| Airfield | Hangars and the military control tower attach near a configured approach or taxi point. A distant hangar or tower remains unmatched. |
+| Coltan mine | The main mine model establishes the site. Exact conveyor, hopper and companion building models can support a mine within 150 m of its main building. |
+| Oil and lumber | The working oil-pump and sawmill models can establish their own site types. A sawmill pen attaches within 100 m of a sawmill. |
+| Civilian | Exact mosque and general-store models attach as evidence within a named settlement footprint. They add no economic capability or separate marker. |
+
+Generic sheds, garages, residences, walls, unassociated military buildings and signs remain available in the unmatched report for independent terrain review.

@@ -20,6 +20,7 @@ class CfgFunctions {
             class findInstallations {};
             class mergeInstallationFuel {};
             class mergeTownFuel {};
+            class attachJbadEvidence {};
             class classify {};
             class findIndustrialParks {};
             class showMarkers {};
