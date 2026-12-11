@@ -27,10 +27,24 @@ isNil {
     private _jtfMode = ["DCAC_JTFDeployments", 0] call BIS_fnc_getParamValue;
     private _useJTF = "jtfDeployments" in DCAC_campaign ||
         {_status == "new" && {_isAltis} && {_mode == 2} && {_jtfMode in [1, 2]}};
-    if (_useJTF && {_status == "new"}) then {
-        private _climate = ["DCAC_JTFClimate", 0] call BIS_fnc_getParamValue;
-        DCAC_campaign set ["jtfClimate", ["arid", "temperate"] param [_climate, "arid"]];
-        DCAC_campaign set ["jtfRosterVersion", 2];
+    if (_status == "new") then {
+        private _selection = ["DCAC_JTFClimate", 2] call BIS_fnc_getParamValue;
+        private _climate = ["arid", "temperate", "", "arctic", "tropical"] param [_selection, ""];
+        private _source = "override";
+        if (_climate == "") then {
+            (call DCAC_fnc_scanTerrainClimate) params ["_detected", "_surveySource"];
+            _climate = _detected;
+            _source = _surveySource;
+            if (_climate == "") then {_climate = "undetermined"};
+        };
+        DCAC_campaign set ["terrainClimate", _climate];
+        diag_log format ["[DCAC CLIMATE] campaign=%1 selected=%2 source=%3", DCAC_campaign get "id", _climate, _source];
+        if (_useJTF) then {
+            // Keep the original Altis finish if the survey has no winner.
+            private _vehicleClimate = ["temperate", "arid"] select (_climate in ["arid", "undetermined"]);
+            DCAC_campaign set ["jtfClimate", _vehicleClimate];
+            DCAC_campaign set ["jtfRosterVersion", 2];
+        };
     };
     private _teamSpecs = [DCAC_campaign] call DCAC_fnc_jtfTeams;
     if (_useJTF && {_teamSpecs findIf {

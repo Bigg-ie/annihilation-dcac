@@ -14,6 +14,9 @@ class CfgFunctions {
             class newAltisFront {};
             class newFront {};
             class terrainLayout {};
+            class climateSample {};
+            class climateVote {};
+            class scanTerrainClimate {};
             class initFrontServer {};
             class scheduleMove {};
             class queueArrival {};
