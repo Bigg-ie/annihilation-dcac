@@ -5,11 +5,24 @@
 #define JTF_THROWABLES "rhs_mag_m67", "SmokeShell"
 #define JTF_PRIMARY(WEAPON) weapons[] = {WEAPON, "Throw", "Put"}; respawnWeapons[] = {WEAPON, "Throw", "Put"}
 #define JTF_LINKED(VEST,HELMET) linkedItems[] = {VEST, HELMET, JTF_STANDARD_LINKED_ITEMS}; respawnLinkedItems[] = {VEST, HELMET, JTF_STANDARD_LINKED_ITEMS}
+#define JTF_MEMBER(NAME,TYPE,RANK,X,Y) class NAME { side = 1; vehicle = TYPE; rank = RANK; position[] = {X,Y,0}; }
 
 class CfgPatches {
     class DCAC_JTF_Infantry {
         requiredVersion = 2.10;
-        requiredAddons[] = {"DCAC_JTF_Equipment", "rhsusf_c_troops", "rhsusf_c_weapons", "ace_hearing", "ace_medical_treatment", "ace_maptools"};
+        requiredAddons[] = {
+            "DCAC_JTF_Equipment",
+            "rhsusf_c_troops",
+            "rhsusf_c_weapons",
+            "ace_hearing",
+            "ace_medical_treatment",
+            "ace_maptools",
+            "rhsusf_c_m1a2",
+            "RHS_US_A2Port_Armor",
+            "rhsusf_c_stryker",
+            "UK3CB_Factions_Vehicles_LAV25",
+            "UK3CB_Factions_Vehicles_AAV"
+        };
         units[] = {
             "DCAC_JTF_Army_Rifleman",
             "DCAC_JTF_Army_Leader",
@@ -28,7 +41,13 @@ class CfgPatches {
             "DCAC_JTF_Marines_Marksman",
             "DCAC_JTF_Marines_Medic",
             "DCAC_JTF_Marines_Engineer",
-            "DCAC_JTF_Marines_Observer"
+            "DCAC_JTF_Marines_Observer",
+            "DCAC_JTF_Army_Abrams",            "DCAC_JTF_Army_Abrams_Arid",
+            "DCAC_JTF_Army_Bradley",
+            "DCAC_JTF_Army_Bradley_Arid",
+            "DCAC_JTF_Army_StrykerICV",            "DCAC_JTF_Army_StrykerICV_Arid",
+            "DCAC_JTF_Marines_LAV25",            "DCAC_JTF_Marines_LAV25_Arid",
+            "DCAC_JTF_Marines_AAV",            "DCAC_JTF_Marines_AAV_Arid"
         };
         weapons[] = {};
     };
@@ -255,6 +274,101 @@ class CfgVehicles {
         magazines[] = {JTF_RIFLE_MAGAZINES, JTF_THROWABLES, "Laserbatteries"};
         respawnMagazines[] = {JTF_RIFLE_MAGAZINES, JTF_THROWABLES, "Laserbatteries"};
     };
+
+    class rhsusf_m1a2sep2wd_usarmy;
+    class rhsusf_m1a2sep2d_usarmy;
+    class RHS_M2A3_BUSKI_wd;
+    class RHS_M2A3_BUSKI;
+    class rhsusf_stryker_m1126_m2_wd;
+    class rhsusf_stryker_m1126_m2_d;
+    class UK3CB_B_LAV25_US_WDL;
+    class UK3CB_B_LAV25_US_DES;
+    class UK3CB_B_AAV_US_WDL;
+    class UK3CB_B_AAV_US_DES;
+
+    class DCAC_JTF_Army_Abrams: rhsusf_m1a2sep2wd_usarmy {
+        scope = 2;
+        scopeCurator = 2;
+        faction = "DCAC_JTF_Army";
+        crew = "rhsusf_army_ocp_crewman";
+        typicalCargo[] = {"DCAC_JTF_Army_Rifleman"};
+    };
+
+    class DCAC_JTF_Army_Abrams_Arid: rhsusf_m1a2sep2d_usarmy {
+        scope = 2;
+        scopeCurator = 2;
+        faction = "DCAC_JTF_Army";
+        crew = "rhsusf_army_ocp_crewman";
+        typicalCargo[] = {"DCAC_JTF_Army_Rifleman"};
+    };
+
+    class DCAC_JTF_Army_Bradley: RHS_M2A3_BUSKI_wd {
+        scope = 2;
+        scopeCurator = 2;
+        faction = "DCAC_JTF_Army";
+        crew = "rhsusf_army_ocp_crewman";
+        typicalCargo[] = {"DCAC_JTF_Army_Rifleman"};
+    };
+
+    class DCAC_JTF_Army_Bradley_Arid: RHS_M2A3_BUSKI {
+        scope = 2;
+        scopeCurator = 2;
+        faction = "DCAC_JTF_Army";
+        crew = "rhsusf_army_ocp_crewman";
+        typicalCargo[] = {"DCAC_JTF_Army_Rifleman"};
+    };
+
+    class DCAC_JTF_Army_StrykerICV: rhsusf_stryker_m1126_m2_wd {
+        scope = 2;
+        scopeCurator = 2;
+        faction = "DCAC_JTF_Army";
+        crew = "rhsusf_army_ocp_crewman";
+        typicalCargo[] = {"DCAC_JTF_Army_Rifleman"};
+        textureList[] = {"Olive", 1};
+    };
+
+    class DCAC_JTF_Army_StrykerICV_Arid: rhsusf_stryker_m1126_m2_d {
+        scope = 2;
+        scopeCurator = 2;
+        faction = "DCAC_JTF_Army";
+        crew = "rhsusf_army_ocp_crewman";
+        typicalCargo[] = {"DCAC_JTF_Army_Rifleman"};
+        textureList[] = {"Tan", 1};
+    };
+
+    class DCAC_JTF_Marines_LAV25: UK3CB_B_LAV25_US_WDL {
+        scope = 2;
+        scopeCurator = 2;
+        faction = "DCAC_JTF_Marines";
+        crew = "rhsusf_usmc_marpat_wd_crewman";
+        typicalCargo[] = {"DCAC_JTF_Marines_Rifleman"};
+        textureList[] = {"WDL", 1};
+    };
+
+    class DCAC_JTF_Marines_LAV25_Arid: UK3CB_B_LAV25_US_DES {
+        scope = 2;
+        scopeCurator = 2;
+        faction = "DCAC_JTF_Marines";
+        crew = "rhsusf_usmc_marpat_wd_crewman";
+        typicalCargo[] = {"DCAC_JTF_Marines_Rifleman"};
+    };
+
+    class DCAC_JTF_Marines_AAV: UK3CB_B_AAV_US_WDL {
+        scope = 2;
+        scopeCurator = 2;
+        faction = "DCAC_JTF_Marines";
+        crew = "rhsusf_usmc_marpat_wd_crewman";
+        typicalCargo[] = {"DCAC_JTF_Marines_Rifleman"};
+        textureList[] = {"WDL", 1};
+    };
+
+    class DCAC_JTF_Marines_AAV_Arid: UK3CB_B_AAV_US_DES {
+        scope = 2;
+        scopeCurator = 2;
+        faction = "DCAC_JTF_Marines";
+        crew = "rhsusf_usmc_marpat_wd_crewman";
+        typicalCargo[] = {"DCAC_JTF_Marines_Rifleman"};
+    };
 };
 
 class CfgGroups {
@@ -294,6 +408,100 @@ class CfgGroups {
                     };
                 };
             };
+
+            class Armored {
+                name = "Armor";
+                class DCAC_JTF_Army_TankSection {
+                    name = "Army Abrams Section";
+                    side = 1;
+                    faction = "DCAC_JTF_Army";
+                    JTF_MEMBER(Unit0,"DCAC_JTF_Army_Abrams","SERGEANT",0,0);
+                    JTF_MEMBER(Unit1,"DCAC_JTF_Army_Abrams","CORPORAL",14,-14);
+                };
+
+                class DCAC_JTF_Army_TankSection_Arid {
+                    name = "Army Abrams Section (Arid)";
+                    side = 1;
+                    faction = "DCAC_JTF_Army";
+                    JTF_MEMBER(Unit0,"DCAC_JTF_Army_Abrams_Arid","SERGEANT",0,0);
+                    JTF_MEMBER(Unit1,"DCAC_JTF_Army_Abrams_Arid","CORPORAL",14,-14);
+                };
+            };
+
+            class Mechanized {
+                name = "Mechanized and Combined Arms";
+                class DCAC_JTF_Army_BradleyTeam {
+                    name = "Army Bradley Infantry Team";
+                    side = 1;
+                    faction = "DCAC_JTF_Army";
+                    JTF_MEMBER(Unit0,"DCAC_JTF_Army_Bradley","SERGEANT",0,0);
+                    JTF_MEMBER(Unit1,"DCAC_JTF_Army_Leader","CORPORAL",-3,-13);
+                    JTF_MEMBER(Unit2,"DCAC_JTF_Army_Grenadier","PRIVATE",0,-13);
+                    JTF_MEMBER(Unit3,"DCAC_JTF_Army_AutomaticRifleman","PRIVATE",3,-13);
+                    JTF_MEMBER(Unit4,"DCAC_JTF_Army_Rifleman","PRIVATE",-3,-17);
+                };
+
+                class DCAC_JTF_Army_BradleyTeam_Arid {
+                    name = "Army Bradley Infantry Team (Arid)";
+                    side = 1;
+                    faction = "DCAC_JTF_Army";
+                    JTF_MEMBER(Unit0,"DCAC_JTF_Army_Bradley_Arid","SERGEANT",0,0);
+                    JTF_MEMBER(Unit1,"DCAC_JTF_Army_Leader","CORPORAL",-3,-13);
+                    JTF_MEMBER(Unit2,"DCAC_JTF_Army_Grenadier","PRIVATE",0,-13);
+                    JTF_MEMBER(Unit3,"DCAC_JTF_Army_AutomaticRifleman","PRIVATE",3,-13);
+                    JTF_MEMBER(Unit4,"DCAC_JTF_Army_Rifleman","PRIVATE",-3,-17);
+                };
+
+                class DCAC_JTF_Army_StrykerTeam {
+                    name = "Army Stryker Infantry Team";
+                    side = 1;
+                    faction = "DCAC_JTF_Army";
+                    JTF_MEMBER(Unit0,"DCAC_JTF_Army_StrykerICV","SERGEANT",0,0);
+                    JTF_MEMBER(Unit1,"DCAC_JTF_Army_Leader","CORPORAL",-3,-13);
+                    JTF_MEMBER(Unit2,"DCAC_JTF_Army_Grenadier","PRIVATE",0,-13);
+                    JTF_MEMBER(Unit3,"DCAC_JTF_Army_AutomaticRifleman","PRIVATE",3,-13);
+                    JTF_MEMBER(Unit4,"DCAC_JTF_Army_Rifleman","PRIVATE",-3,-17);
+                };
+
+                class DCAC_JTF_Army_StrykerTeam_Arid {
+                    name = "Army Stryker Infantry Team (Arid)";
+                    side = 1;
+                    faction = "DCAC_JTF_Army";
+                    JTF_MEMBER(Unit0,"DCAC_JTF_Army_StrykerICV_Arid","SERGEANT",0,0);
+                    JTF_MEMBER(Unit1,"DCAC_JTF_Army_Leader","CORPORAL",-3,-13);
+                    JTF_MEMBER(Unit2,"DCAC_JTF_Army_Grenadier","PRIVATE",0,-13);
+                    JTF_MEMBER(Unit3,"DCAC_JTF_Army_AutomaticRifleman","PRIVATE",3,-13);
+                    JTF_MEMBER(Unit4,"DCAC_JTF_Army_Rifleman","PRIVATE",-3,-17);
+                };
+
+                class DCAC_JTF_Army_CombinedArmsTeam {
+                    name = "Army Combined Arms Team";
+                    side = 1;
+                    faction = "DCAC_JTF_Army";
+                    JTF_MEMBER(Unit0,"DCAC_JTF_Army_Abrams","SERGEANT",0,0);
+                    JTF_MEMBER(Unit1,"DCAC_JTF_Army_Bradley","CORPORAL",14,-14);
+                    JTF_MEMBER(Unit2,"DCAC_JTF_Army_Leader","CORPORAL",-3,-13);
+                    JTF_MEMBER(Unit3,"DCAC_JTF_Army_Grenadier","PRIVATE",0,-13);
+                    JTF_MEMBER(Unit4,"DCAC_JTF_Army_AutomaticRifleman","PRIVATE",3,-13);
+                    JTF_MEMBER(Unit5,"DCAC_JTF_Army_Rifleman","PRIVATE",-3,-17);
+                    JTF_MEMBER(Unit6,"DCAC_JTF_Army_Medic","PRIVATE",0,-17);
+                    JTF_MEMBER(Unit7,"DCAC_JTF_Army_Engineer","PRIVATE",3,-17);
+                };
+
+                class DCAC_JTF_Army_CombinedArmsTeam_Arid {
+                    name = "Army Combined Arms Team (Arid)";
+                    side = 1;
+                    faction = "DCAC_JTF_Army";
+                    JTF_MEMBER(Unit0,"DCAC_JTF_Army_Abrams_Arid","SERGEANT",0,0);
+                    JTF_MEMBER(Unit1,"DCAC_JTF_Army_Bradley_Arid","CORPORAL",14,-14);
+                    JTF_MEMBER(Unit2,"DCAC_JTF_Army_Leader","CORPORAL",-3,-13);
+                    JTF_MEMBER(Unit3,"DCAC_JTF_Army_Grenadier","PRIVATE",0,-13);
+                    JTF_MEMBER(Unit4,"DCAC_JTF_Army_AutomaticRifleman","PRIVATE",3,-13);
+                    JTF_MEMBER(Unit5,"DCAC_JTF_Army_Rifleman","PRIVATE",-3,-17);
+                    JTF_MEMBER(Unit6,"DCAC_JTF_Army_Medic","PRIVATE",0,-17);
+                    JTF_MEMBER(Unit7,"DCAC_JTF_Army_Engineer","PRIVATE",3,-17);
+                };
+            };
         };
 
         class DCAC_JTF_Marines {
@@ -328,6 +536,78 @@ class CfgGroups {
                         rank = "PRIVATE";
                         position[] = {0, -6, 0};
                     };
+                };
+            };
+
+            class Armored {
+                name = "Armor";
+                class DCAC_JTF_Marines_LAVSection {
+                    name = "Marine LAV-25 Section";
+                    side = 1;
+                    faction = "DCAC_JTF_Marines";
+                    JTF_MEMBER(Unit0,"DCAC_JTF_Marines_LAV25","SERGEANT",0,0);
+                    JTF_MEMBER(Unit1,"DCAC_JTF_Marines_LAV25","CORPORAL",14,-14);
+                };
+
+                class DCAC_JTF_Marines_LAVSection_Arid {
+                    name = "Marine LAV-25 Section (Arid)";
+                    side = 1;
+                    faction = "DCAC_JTF_Marines";
+                    JTF_MEMBER(Unit0,"DCAC_JTF_Marines_LAV25_Arid","SERGEANT",0,0);
+                    JTF_MEMBER(Unit1,"DCAC_JTF_Marines_LAV25_Arid","CORPORAL",14,-14);
+                };
+            };
+
+            class Mechanized {
+                name = "Mechanized and Combined Arms";
+                class DCAC_JTF_Marines_AAVTeam {
+                    name = "Marine Amphibious Infantry Team";
+                    side = 1;
+                    faction = "DCAC_JTF_Marines";
+                    JTF_MEMBER(Unit0,"DCAC_JTF_Marines_AAV","SERGEANT",0,0);
+                    JTF_MEMBER(Unit1,"DCAC_JTF_Marines_Leader","CORPORAL",-3,-13);
+                    JTF_MEMBER(Unit2,"DCAC_JTF_Marines_Grenadier","PRIVATE",0,-13);
+                    JTF_MEMBER(Unit3,"DCAC_JTF_Marines_AutomaticRifleman","PRIVATE",3,-13);
+                    JTF_MEMBER(Unit4,"DCAC_JTF_Marines_Rifleman","PRIVATE",-3,-17);
+                };
+
+                class DCAC_JTF_Marines_AAVTeam_Arid {
+                    name = "Marine Amphibious Infantry Team (Arid)";
+                    side = 1;
+                    faction = "DCAC_JTF_Marines";
+                    JTF_MEMBER(Unit0,"DCAC_JTF_Marines_AAV_Arid","SERGEANT",0,0);
+                    JTF_MEMBER(Unit1,"DCAC_JTF_Marines_Leader","CORPORAL",-3,-13);
+                    JTF_MEMBER(Unit2,"DCAC_JTF_Marines_Grenadier","PRIVATE",0,-13);
+                    JTF_MEMBER(Unit3,"DCAC_JTF_Marines_AutomaticRifleman","PRIVATE",3,-13);
+                    JTF_MEMBER(Unit4,"DCAC_JTF_Marines_Rifleman","PRIVATE",-3,-17);
+                };
+
+                class DCAC_JTF_Marines_CombinedArmsTeam {
+                    name = "Marine Combined Arms Team";
+                    side = 1;
+                    faction = "DCAC_JTF_Marines";
+                    JTF_MEMBER(Unit0,"DCAC_JTF_Marines_LAV25","SERGEANT",0,0);
+                    JTF_MEMBER(Unit1,"DCAC_JTF_Marines_AAV","CORPORAL",14,-14);
+                    JTF_MEMBER(Unit2,"DCAC_JTF_Marines_Leader","CORPORAL",-3,-13);
+                    JTF_MEMBER(Unit3,"DCAC_JTF_Marines_Grenadier","PRIVATE",0,-13);
+                    JTF_MEMBER(Unit4,"DCAC_JTF_Marines_AutomaticRifleman","PRIVATE",3,-13);
+                    JTF_MEMBER(Unit5,"DCAC_JTF_Marines_Rifleman","PRIVATE",-3,-17);
+                    JTF_MEMBER(Unit6,"DCAC_JTF_Marines_Medic","PRIVATE",0,-17);
+                    JTF_MEMBER(Unit7,"DCAC_JTF_Marines_Engineer","PRIVATE",3,-17);
+                };
+
+                class DCAC_JTF_Marines_CombinedArmsTeam_Arid {
+                    name = "Marine Combined Arms Team (Arid)";
+                    side = 1;
+                    faction = "DCAC_JTF_Marines";
+                    JTF_MEMBER(Unit0,"DCAC_JTF_Marines_LAV25_Arid","SERGEANT",0,0);
+                    JTF_MEMBER(Unit1,"DCAC_JTF_Marines_AAV_Arid","CORPORAL",14,-14);
+                    JTF_MEMBER(Unit2,"DCAC_JTF_Marines_Leader","CORPORAL",-3,-13);
+                    JTF_MEMBER(Unit3,"DCAC_JTF_Marines_Grenadier","PRIVATE",0,-13);
+                    JTF_MEMBER(Unit4,"DCAC_JTF_Marines_AutomaticRifleman","PRIVATE",3,-13);
+                    JTF_MEMBER(Unit5,"DCAC_JTF_Marines_Rifleman","PRIVATE",-3,-17);
+                    JTF_MEMBER(Unit6,"DCAC_JTF_Marines_Medic","PRIVATE",0,-17);
+                    JTF_MEMBER(Unit7,"DCAC_JTF_Marines_Engineer","PRIVATE",3,-17);
                 };
             };
         };
