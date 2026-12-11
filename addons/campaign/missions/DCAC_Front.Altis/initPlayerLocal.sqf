@@ -43,6 +43,7 @@ addMissionEventHandler ["Map", {
             DCAC_mapView params ["_tracks", "_town", "_townLabel"];
             private _occupied = [];
             private _triangle = getText (configFile >> "CfgMarkers" >> "mil_triangle" >> "icon");
+            private _friendlyColor = [0.35, 0.65, 1, 1];
             private _textOnly = "#(argb,8,8,3)color(0,0,0,0)";
             private _dot = getText (configFile >> "CfgMarkers" >> "mil_dot" >> "icon");
             private _townScreen = _map ctrlMapWorldToScreen _town;
@@ -50,8 +51,8 @@ addMissionEventHandler ["Map", {
                 _occupied pushBack _townScreen;
                 private _row = 0;
                 {
-                    _x params ["", "_position", "_label"];
-                    if (_position isNotEqualTo []) then {continue};
+                    _x params ["", "_objectId", "_label"];
+                    if (_objectId != "") then {continue};
                     _row = _row + 1;
                     private _anchor = +_townScreen;
                     _anchor set [1, (_anchor select 1) + _row * 19 * pixelH];
@@ -61,8 +62,18 @@ addMissionEventHandler ["Map", {
                 } forEach _tracks;
             };
             {
-                _x params ["", "_position", "_label"];
-                if (_position isEqualTo []) then {continue};
+                _x params ["", "_objectId", "_label"];
+                if (_objectId == "") then {continue};
+                private _object = objectFromNetId _objectId;
+                if (isNull _object || {!alive _object}) then {continue};
+                private _position = getPosVisual _object;
+                private _icon = getText (configOf _object >> "icon");
+                if (isText (configFile >> "CfgVehicleIcons" >> _icon)) then {
+                    _icon = getText (configFile >> "CfgVehicleIcons" >> _icon);
+                };
+                if (_icon == "") then {_icon = _triangle};
+                _map drawIcon [_icon, _friendlyColor, _position, 24, 24, getDirVisual _object];
+                private _textPosition = _position;
                 private _screen = _map ctrlMapWorldToScreen _position;
                 if (count _screen == 2) then {
                     // Keep nearby labels on separate rows without changing campaign positions.
@@ -73,9 +84,9 @@ addMissionEventHandler ["Map", {
                         _screen set [1, (_screen select 1) + 19 * pixelH];
                     };
                     _occupied pushBack _screen;
-                    _position = _map ctrlMapScreenToWorld _screen;
+                    _textPosition = _map ctrlMapScreenToWorld _screen;
                 };
-                _map drawIcon [_triangle, [0.35, 0.65, 1, 1], _position, 22, 22, 0, _label, 1, 0.033,
+                _map drawIcon [_textOnly, _friendlyColor, _textPosition, 24, 24, 0, _label, 1, 0.033,
                     "RobotoCondensed", "right"];
             } forEach _tracks;
             _map drawIcon [_dot, [1, 0.85, 0.35, 1], _town, 22, 22, 0, _townLabel, 1, 0.033,

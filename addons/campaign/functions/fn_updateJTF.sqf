@@ -91,5 +91,5 @@ private _arrivals = [];
         _entry set ["snapshot", _snapshot];
         _formation set ["personnel", count (_snapshot select 1)];
     };
-} forEach (call DCAC_fnc_jtfTeams);
+} forEach ([_state] call DCAC_fnc_jtfTeams);
 _arrivals

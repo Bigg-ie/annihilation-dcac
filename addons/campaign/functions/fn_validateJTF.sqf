@@ -1,6 +1,7 @@
 params ["_state"];
 private _teams = _state get "jtfDeployments";
-private _specs = call DCAC_fnc_jtfTeams;
+if !((_state getOrDefault ["jtfClimate", "temperate"]) in ["arid", "temperate"]) exitWith {false};
+private _specs = [_state] call DCAC_fnc_jtfTeams;
 if !(_teams isEqualType createHashMap && {count _teams == count _specs}) exitWith {false};
 private _formations = _state get "formations";
 private _orders = _state get "orders";

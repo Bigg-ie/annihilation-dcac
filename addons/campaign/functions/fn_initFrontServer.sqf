@@ -27,14 +27,18 @@ isNil {
     private _jtfMode = ["DCAC_JTFDeployments", 0] call BIS_fnc_getParamValue;
     private _useJTF = "jtfDeployments" in DCAC_campaign ||
         {_status == "new" && {_isAltis} && {_mode == 2} && {_jtfMode in [1, 2]}};
-    private _teamSpecs = call DCAC_fnc_jtfTeams;
+    if (_useJTF && {_status == "new"}) then {
+        private _climate = ["DCAC_JTFClimate", 0] call BIS_fnc_getParamValue;
+        DCAC_campaign set ["jtfClimate", ["arid", "temperate"] param [_climate, "arid"]];
+    };
+    private _teamSpecs = [DCAC_campaign] call DCAC_fnc_jtfTeams;
     if (_useJTF && {_teamSpecs findIf {
         _x params ["", "", "_faction", "_team", "_hull"];
         !(isClass (configFile >> "CfgGroups" >> "West" >> _faction >> "Mechanized" >> _team) &&
             {isClass (configFile >> "CfgVehicles" >> _hull)})
     } >= 0}) exitWith {
         DCAC_campaign = nil;
-        diag_log "[DCAC SAVE] startup blocked: JTF reserve requires the JTF formations roster";
+        diag_log "[DCAC SAVE] startup blocked: JTF reserve requires the matching JTF formations roster for the selected vehicle climate";
     };
     if (_useJTF && {_status == "new"}) then {
         private _teams = createHashMap;

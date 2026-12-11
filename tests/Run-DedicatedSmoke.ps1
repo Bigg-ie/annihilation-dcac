@@ -15,6 +15,7 @@ param(
     [switch]$CampaignSlots,
     [switch]$JTFDeployment,
     [switch]$JTFDriving,
+    [ValidateSet(0, 1)][int]$JTFClimate = 0,
     [string[]]$JTFMods = @(),
     [string]$RunRoot = [IO.Path]::GetTempPath()
 )
@@ -62,7 +63,7 @@ class Missions {
     class Front {
         template = "$template";
         difficulty = "Regular";
-        class Params { DCAC_CommandMode = $commandMode; DCAC_CampaignSlot = $Slot; DCAC_SiteLayout = $([int]$TerrainSlots.IsPresent); DCAC_TheaterPreset = $TheaterPreset; DCAC_DistrictPlanner = $([int]($DistrictPlanner -or $DistrictSlot)); DCAC_JTFDeployments = $([int]$JTFDeployment.IsPresent + [int]$JTFDriving.IsPresent); };
+        class Params { DCAC_CommandMode = $commandMode; DCAC_CampaignSlot = $Slot; DCAC_SiteLayout = $([int]$TerrainSlots.IsPresent); DCAC_TheaterPreset = $TheaterPreset; DCAC_DistrictPlanner = $([int]($DistrictPlanner -or $DistrictSlot)); DCAC_JTFDeployments = $([int]$JTFDeployment.IsPresent + [int]$JTFDriving.IsPresent); DCAC_JTFClimate = $JTFClimate; };
     };
 };
 "@ | Set-Content -LiteralPath $config -Encoding ASCII

@@ -35,6 +35,12 @@ class Params {
         texts[] = {"Clock regression (one reserve)", "Two War Masters", "BLUFOR command prototype", "Gravia engagement"};
         default = 1;
     };
+    class DCAC_JTFClimate {
+        title = "JTF vehicle climate";
+        values[] = {0, 1};
+        texts[] = {"Arid (Altis default)", "Temperate"};
+        default = 0;
+    };
     class DCAC_JTFDeployments {
         title = "BLUFOR prototype reserve roster";
         values[] = {0, 1, 2};

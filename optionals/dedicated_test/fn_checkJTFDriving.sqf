@@ -22,10 +22,38 @@ if (_fresh) then {
 private _groups = _runtime get "jtfGroups";
 [count _groups == 2, "did not spawn both teams"] call _check;
 private _origins = [];
+// Newly recreated vehicles may need another engine frame to register a network ID.
+private _trackDeadline = diag_tickTime + 8;
+private _missing = [];
+waitUntil {
+    uiSleep 0.25;
+    private _tracks = ([_state, _runtime] call DCAC_fnc_commandSnapshot) select 1;
+    _missing = _ids select {
+        private _key = "jtf_" + _x;
+        private _vehicle = ((_groups get _x) select 1) select 0;
+        private _index = _tracks findIf {(_x select 0) == _key};
+        _index < 0 || {objectFromNetId ((_tracks select _index) select 1) isNotEqualTo _vehicle}
+    };
+    _missing isEqualTo [] || {diag_tickTime >= _trackDeadline}
+};
+[_missing isEqualTo [], format ["command map did not resolve the live vehicles: %1", _missing]] call _check;
+private _roster = [_state] call DCAC_fnc_jtfTeams;
+private _expectedBradley = (_roster select 0) select 4;
+private _temperate = configFile >> "CfgVehicles" >> "DCAC_JTF_Army_Bradley";
+private _arid = configFile >> "CfgVehicles" >> "DCAC_JTF_Army_Bradley_Arid";
+[configName inheritsFrom _temperate == "RHS_M2A3_BUSKI_wd" &&
+    {configName inheritsFrom _arid == "RHS_M2A3_BUSKI"} &&
+    {getArray (_arid >> "hiddenSelectionsTextures") isNotEqualTo getArray (_temperate >> "hiddenSelectionsTextures")},
+    "arid and temperate configurations did not resolve distinct RHS textures"] call _check;
 {
     private _order = _orders get ("deploy_" + _x);
     (_groups get _x) params ["_group", "_hulls", "_destination"];
     private _vehicle = _hulls select 0;
+    if (_x == "bradley") then {
+        [typeOf _vehicle == _expectedBradley && {getText (configOf _vehicle >> "icon") != ""},
+            "wrong Bradley climate class or missing map icon"] call _check;
+        diag_log format ["[DCAC JTF LIVE TEST] Bradley climate=%1 class=%2", _state get "jtfClimate", typeOf _vehicle];
+    };
     [waypointType [_group, currentWaypoint _group] == "MOVE" && {!isNull driver _vehicle},
         "vehicle lacked a driver or MOVE waypoint"] call _check;
     [(_order get "status") == "driving" && {!(_x in (_state get "pendingMoves"))} &&

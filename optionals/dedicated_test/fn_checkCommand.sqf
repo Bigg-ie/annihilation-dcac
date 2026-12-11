@@ -20,7 +20,7 @@ private _require = {
 private _orders = _state get "orders";
 private _west = (_state get "formations") get "west_reserve";
 private _before = [_state] call DCAC_fnc_commandSnapshot;
-[(_before select 1) isEqualTo [["west_reserve", [], "BLUFOR reserve | Gravia in 30 s"]],
+[(_before select 1) isEqualTo [["west_reserve", "", "BLUFOR reserve | Gravia in 30 s"]],
     "map shows friendly ETA without plotting the off-map formation or exposing enemy movement"] call _require;
 [("west_player_1" in _orders) && {!("west_player_2" in _orders)}, "one assignment"] call _require;
 [_state, 4, "release", 1, ""] call DCAC_fnc_commandOrder;
@@ -28,12 +28,12 @@ private _before = [_state] call DCAC_fnc_commandSnapshot;
 [(_state get "commander") == -1 && {(_west get "activeOrder") == "west_player_1"} &&
     {((_orders get "west_player_1") get "arrival") == 45}, "handback preserves the order and deadline"] call _require;
 private _halfway = [_state] call DCAC_fnc_commandSnapshot;
-[(_halfway select 1) isEqualTo [["west_reserve", [], "BLUFOR reserve | Gravia in 15 s"]] &&
-    {(_before select 1) isEqualTo [["west_reserve", [], "BLUFOR reserve | Gravia in 30 s"]]},
+[(_halfway select 1) isEqualTo [["west_reserve", "", "BLUFOR reserve | Gravia in 15 s"]] &&
+    {(_before select 1) isEqualTo [["west_reserve", "", "BLUFOR reserve | Gravia in 30 s"]]},
     "countdown tracks the campaign clock and older views stay stable"] call _require;
 [([_state, 45] call DCAC_fnc_tickFront) isEqualTo ["west_player_1"], "player order completes once"] call _require;
 private _after = [_state] call DCAC_fnc_commandSnapshot;
-[(_after select 1) isEqualTo [["west_reserve", [], "BLUFOR reserve | At Gravia"]] &&
+[(_after select 1) isEqualTo [["west_reserve", "", "BLUFOR reserve | At Gravia"]] &&
     {(_after select 3) isEqualTo [45, "east", 32]} &&
     {(_before select 3) isEqualTo [0, "east", 12]}, "map gains arrival and current friendly intelligence"] call _require;
 [([_state, 45] call DCAC_fnc_tickFront) isEqualTo [], "arrival is not replayed"] call _require;

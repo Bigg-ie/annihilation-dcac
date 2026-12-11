@@ -31,7 +31,7 @@ isNil {
         [_state, _runtime] call DCAC_fnc_updateJTF;
         private _tracks = ([_state, _runtime] call DCAC_fnc_commandSnapshot) select 1;
         private _jtfTracks = _tracks select {(_x select 0) in ["jtf_aav", "jtf_bradley"]};
-        [count _jtfTracks == 2 && {(_jtfTracks findIf {(_x select 1) isNotEqualTo [] ||
+        [count _jtfTracks == 2 && {(_jtfTracks findIf {(_x select 1) != "" ||
             {(_x select 2) find "Gravia in 15 s" < 0}}) < 0}, "two off-map team countdowns without world positions"] call _check;
         [count (_runtime get "jtfGroups") == 0, "premature deployment"] call _check;
         [[_state, _session] call DCAC_fnc_saveCampaignSlot, "in-transit save failed"] call _check;
@@ -75,13 +75,13 @@ isNil {
             _vehicle setPosATL _position;
             private _vehiclesView = ([_state, _runtime] call DCAC_fnc_commandSnapshot) select 1;
             private _i = _vehiclesView findIf {(_x select 0) == "jtf_bradley"};
-            [_i >= 0 && {((_vehiclesView select _i) select 1) distance2D getPosATL _vehicle < 2},
-                "arrived formation tracks the live vehicle position"] call _check;
+            [_i >= 0 && {((_vehiclesView select _i) select 1) isEqualTo netId _vehicle},
+                "arrived formation references its replicated vehicle"] call _check;
         };
         if (!_inTransit && {_id == "bradley"}) then {
             [abs (fuel _vehicle - 0.65) < 0.02 && {isNull gunner _vehicle}, "fuel or lost gunner was not restored"] call _check;
         };
-    } forEach (call DCAC_fnc_jtfTeams);
+    } forEach ([_state] call DCAC_fnc_jtfTeams);
     private _identities = _ids apply {(_groups get _x) select 0};
     [_state, _runtime, true] call DCAC_fnc_updateJTF;
     [(_ids apply {(_groups get _x) select 0}) isEqualTo _identities, "repeat delivery spawned another group"] call _check;
@@ -102,8 +102,10 @@ isNil {
         } forEach units _bradley;
         private _tracks = ([_state, _runtime] call DCAC_fnc_commandSnapshot) select 1;
         private _bradleyTrack = _tracks select (_tracks findIf {(_x select 0) == "jtf_bradley"});
-        [(_bradleyTrack select 1) distance2D _rally < 10 && {(_bradleyTrack select 1) distance2D _hull > 45},
-            "dismounted formation tracks its troops away from the empty hull"] call _check;
+        private _objectId = _bradleyTrack select 1;
+        [_objectId != "" && {_objectId != netId _hull} &&
+            {_objectId in ((units _bradley) apply {netId _x})},
+            "dismounted formation references its troops away from the empty hull"] call _check;
         diag_log "[DCAC TRACKING TEST] PASS: restored teams track their crewed vehicle or dismounted troops";
         diag_log "[DCAC JTF TEST] PASS: delivered teams and inventory restored once";
     };
