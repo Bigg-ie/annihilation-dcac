@@ -6,12 +6,28 @@ This first roster pass expands the conventional joint task force beyond the A3UE
 
 Use CBA, the four RHS packs, and [3CB Factions](https://steamcommunity.com/sharedfiles/filedetails/?id=1673456286) (`1673456286`). ACE is part of the tested preset. 3CB Factions provides the Osprey, AAVP-7A1, LAV-25 family, and MTVR family. Keep the Firewill AWS and airframe dependencies for the approved aviation roster. CUP remains outside the standard preset.
 
+## Theater vehicle finishes and clothing
+
+Use woodland or the provider's olive-green temperate finish across the JTF arsenal on temperate maps. On arid maps, select the matching desert or tan variant. Keep these variants in the same platform slot and preserve crew and infantry roles. Apply the rule to each newly fielded class where the provider supplies a suitable finish. Record a missing finish as a roster gap.
+
+Army infantry use OCP in both climates, and Army armor retains OCP crews. The Marine roster keeps its existing MARPAT infantry and crews. Vehicle finishes are selected separately from infantry and crew templates.
+
+| Fielded platform | Temperate | Arid |
+| --- | --- | --- |
+| M1A2 SEP v2 Abrams | RHS `rhsusf_m1a2sep2wd_usarmy` | RHS `rhsusf_m1a2sep2d_usarmy` |
+| M2A3 BUSK I Bradley | RHS `RHS_M2A3_BUSKI_wd` | RHS `RHS_M2A3_BUSKI` |
+| M1126 Stryker ICV | RHS `rhsusf_stryker_m1126_m2_wd`, Olive | RHS `rhsusf_stryker_m1126_m2_d`, Tan |
+| LAV-25 | 3CB `UK3CB_B_LAV25_US_WDL` | 3CB `UK3CB_B_LAV25_US_DES` |
+| AAVP-7A1 | 3CB `UK3CB_B_AAV_US_WDL` | 3CB `UK3CB_B_AAV_US_DES` |
+
+[PR #50](https://github.com/Bigg-ie/annihilation-dcac/pull/50) implements the climate pairs for these platforms and their formations. The remaining inventory below lists candidates pending climate and gameplay validation.
+
 ## Army and joint ground fleet
 
 | Function | Platform | Baseline class or provider |
 | --- | --- | --- |
 | Main battle tank | M1A2 SEP v2 Abrams | RHS `rhsusf_m1a2sep2wd_usarmy` |
-| Mechanized infantry | M2A3 Bradley BUSK III | RHS `RHS_M2A3_BUSKI_wd` |
+| Mechanized infantry | M2A3 Bradley BUSK I | RHS `RHS_M2A3_BUSKI_wd` |
 | Wheeled infantry and variants | M1126 Stryker ICV, M1127 RV reconnaissance, M1132 ESV engineer, M1134 ATGM | RHS `rhsusf_stryker_m1126_m2_wd`, `rhsusf_stryker_m1127_m2_wd`, `rhsusf_stryker_m1132_m2_wd`, `rhsusf_stryker_m1134_wd`. Keep engineer functions gated on in-game checks. |
 | Protected utility | M1240A1 M-ATV, unarmed and M2 CROWS; M1117 ASV | RHS `rhsusf_m1240a1_usarmy_wd`, `rhsusf_m1240a1_m2crows_usarmy_wd`, `rhsusf_M1117_D` |
 | Utility transport | M1097A2 HMMWV | RHS `rhsusf_m998_w_2dr` |
@@ -29,8 +45,8 @@ Use RHS for the Marine M-ATV and HIMARS. RHS also contains an M1A1 FEP Abrams cl
 | --- | --- | --- |
 | Protected mobility | M1240A1 M-ATV, unarmed and M2 | RHS `rhsusf_m1240a1_usmc_wd`, `rhsusf_m1240a1_m2_usmc_wd` |
 | Rocket artillery | M142 HIMARS | RHS `rhsusf_M142_usmc_WD` |
-| Light armor and command | LAV-25 and LAV command variant | 3CB `UK3CB_CW_US_B_LATE_LAV25`, `UK3CB_CW_US_B_LATE_LAV25_HQ` |
-| Amphibious personnel transport | AAVP-7A1 | 3CB `UK3CB_AAF_B_AAV`. Verify AI water entry, shore exit and crew positions. |
+| Light armor and command | LAV-25 and LAV command variant | 3CB `UK3CB_B_LAV25_US_WDL` and `UK3CB_B_LAV25_US_DES`; command candidate `UK3CB_CW_US_B_LATE_LAV25_HQ` |
+| Amphibious personnel transport | AAVP-7A1 | 3CB `UK3CB_B_AAV_US_WDL` and `UK3CB_B_AAV_US_DES`. Verify AI water entry, shore exit and crew positions. |
 | Marine sustainment | MTVR cargo, ammo, fuel, repair and recovery | 3CB `UK3CB_AAF_B_MTVR_Closed`, `UK3CB_AAF_B_MTVR_Reammo`, `UK3CB_AAF_B_MTVR_Refuel`, `UK3CB_AAF_B_MTVR_Repair`, `UK3CB_AAF_B_MTVR_Recovery`. Validate the recovery feature before assigning its campaign service. |
 | Mobile air defense | LAV-AD | Prefer the installed [MDE LAV-AD](https://steamcommunity.com/sharedfiles/filedetails/?id=3819773621) when loaded. Its public class `LAVAD_B_LAV_AD` resolved in the dedicated-server probe. |
 
