@@ -36,10 +36,10 @@ class Params {
         default = 1;
     };
     class DCAC_JTFClimate {
-        title = "JTF vehicle climate";
-        values[] = {0, 1};
-        texts[] = {"Arid (Altis default)", "Temperate"};
-        default = 0;
+        title = "Terrain climate";
+        values[] = {2, 0, 1, 3, 4};
+        texts[] = {"Automatic", "Arid", "Temperate", "Arctic", "Tropical"};
+        default = 2;
     };
     class DCAC_JTFDeployments {
         title = "BLUFOR prototype reserve roster";

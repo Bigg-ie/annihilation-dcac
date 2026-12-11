@@ -88,3 +88,11 @@ The expanded Altis layout includes the reviewed Kavala, Aggelochori, Zaros, Lakk
 Fresh expanded slots persist the starting civilian population and service locations in their campaign state. Population updates and reputation effects are handled by the later civilian mechanics. The added road links describe abstract connections between the authored sites.
 
 The initial road and transfer links are abstract edges between site IDs. In this build they are visible to campaign code and persist with the scenario. Production, routing vehicles along terrain paths, capture rules and fortification placement are separate work.
+
+## Automatic terrain climate
+
+New campaigns default to Automatic in the Terrain climate mission setting. A 24-by-24 grid samples land cells using ground materials, surface clutter, and nearby tree models. The server counts evidence for arid, temperate, tropical, and arctic. Sea, beach, and paved samples do not vote. A class needs enough classified land cells, a majority of those votes, and a lead over the runner-up. The RPT records the leading surface types, vote totals, and whether the result came from a scan or cache.
+
+The server stores the survey by terrain, engine build, and loaded mod hashes in its profile. Restarting or starting another campaign on an unchanged terrain reuses the result. A mission override selects a climate for a fresh campaign and leaves the survey cache intact. Campaign checkpoints retain their selected climate.
+
+Ambiguous maps report as undetermined. The Altis prototype keeps its existing arid vehicle finish in that case. Temperate, tropical, and arctic selections currently use the woodland JTF vehicles until dedicated jungle and winter finishes are available.

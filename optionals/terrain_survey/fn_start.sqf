@@ -2,6 +2,7 @@
 if (!isDedicated || {missionName == ""} || {worldSize <= 0}) exitWith {};
 [] spawn {
     private _started = diag_tickTime;
+    if !(isNil "DCAC_fnc_scanTerrainClimate") then {isNil {call DCAC_fnc_scanTerrainClimate}};
     private _key = "DCAC_terrainSurvey_" + toLower worldName;
     // Use the engine build and loaded mod hashes as a conservative cache fingerprint.
     private _mods = getLoadedModsInfo apply {[_x select 1, _x select 5]};

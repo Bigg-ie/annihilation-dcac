@@ -2,6 +2,41 @@ private _deadline = diag_tickTime + 60;
 waitUntil {uiSleep 0.1; !isNil "DCAC_terrainSurvey" || {diag_tickTime >= _deadline}};
 if (isNil "DCAC_terrainSurvey") then {throw "terrain survey did not complete"};
 DCAC_terrainSurvey params ["_source", "_inventory", "_result"];
+private _fixtures = [
+    ["GdtGrassDry", [], "arid"],
+    ["GdtBeach", ["a3\vegetation_f_exp\tree\t_cocos_f.p3d"], ""],
+    ["GdtGrass", [], "temperate"],
+    ["GdtGrass", ["a3\vegetation_f_exp\tree\t_ficus_big_f.p3d"], "tropical"],
+    ["GdtSnow", ["a3\vegetation_f_exp\tree\t_ficus_big_f.p3d"], "arctic"],
+    ["CustomUnknown", [], ""]
+];
+{
+    _x params ["_surface", "_models", "_expected"];
+    if (([_surface, _models] call DCAC_fnc_climateSample) != _expected) then {
+        throw format ["climate sample expected %1 from %2", _expected, _surface];
+    };
+} forEach _fixtures;
+{
+    _x params ["_votes", "_expected"];
+    if (([createHashMapFromArray _votes, 100] call DCAC_fnc_climateVote) != _expected) then {
+        throw format ["climate vote expected %1 from %2", _expected, _votes];
+    };
+} forEach [
+    [[["arid", 55], ["temperate", 35]], "arid"],
+    [[["temperate", 71], ["arctic", 6]], "temperate"],
+    [[["tropical", 52], ["temperate", 33]], "tropical"],
+    [[["arctic", 66], ["temperate", 12]], "arctic"],
+    [[["temperate", 31], ["arid", 31]], ""],
+    [[["tropical", 5]], ""]
+];
+(call DCAC_fnc_scanTerrainClimate) params ["_climate", "_climateSource", "_votes", "_land"];
+if (_climate != "arid" || {_climateSource != _source} || {_land < 12} ||
+    {(DCAC_campaign getOrDefault ["terrainClimate", ""]) != _climate}) then {
+    throw format ["%1 climate mismatch: %2/%3, expected arid/%4 with land coverage; votes=%5",
+        worldName, _climate, _climateSource, _source, _votes];
+};
+diag_log format ["[DCAC CLIMATE TEST] PASS: %1 automatic arid assignment from %2", worldName, _climateSource];
+
 _result params ["_candidates", "_unmatched"];
 if (_candidates isEqualTo [] || {_unmatched isEqualTo []}) then {throw "missing live terrain survey evidence"};
 private _liveAirfields = _candidates select {(_x select 0) == "airfield"};
@@ -268,6 +303,10 @@ if (_slot != "") then {
     (_record select 0) set [2,0];
     profileNamespace setVariable [_key, _record];
     profileNamespace setVariable [_key + "_warm",false];
+    private _climateKey = "DCAC_terrainClimate_" + toLower worldName;
+    private _climateRecord = profileNamespace getVariable [_climateKey, []];
+    (_climateRecord select 0) set [0, 0];
+    profileNamespace setVariable [_climateKey, _climateRecord];
 } else {
     profileNamespace setVariable [_key + "_warm",true];
 };

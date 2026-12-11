@@ -15,7 +15,7 @@ param(
     [switch]$CampaignSlots,
     [switch]$JTFDeployment,
     [switch]$JTFDriving,
-    [ValidateSet(0, 1)][int]$JTFClimate = 0,
+    [ValidateSet(0, 1, 2, 3, 4)][int]$JTFClimate = 2,
     [string[]]$JTFMods = @(),
     [string]$RunRoot = [IO.Path]::GetTempPath()
 )
