@@ -24,6 +24,31 @@ isNil {
     } else {
         (_checkpoint select 3) call DCAC_fnc_copyCampaignData
     };
+    private _useJTF = "jtfDeployments" in DCAC_campaign ||
+        {_status == "new" && {_isAltis} && {_mode == 2} &&
+            {(["DCAC_JTFDeployments", 0] call BIS_fnc_getParamValue) == 1}};
+    private _teamSpecs = call DCAC_fnc_jtfTeams;
+    if (_useJTF && {_teamSpecs findIf {
+        _x params ["", "", "_faction", "_team", "_hull"];
+        !(isClass (configFile >> "CfgGroups" >> "West" >> _faction >> "Mechanized" >> _team) &&
+            {isClass (configFile >> "CfgVehicles" >> _hull)})
+    } >= 0}) exitWith {
+        DCAC_campaign = nil;
+        diag_log "[DCAC SAVE] startup blocked: JTF reserve requires the JTF formations roster";
+    };
+    if (_useJTF && {_status == "new"}) then {
+        private _teams = createHashMap;
+        private _formations = DCAC_campaign get "formations";
+        {
+            _x params ["_id", "", "", "", "", "_personnel"];
+            _teams set [_id, createHashMapFromArray [["stock", 1], ["order", ""], ["snapshot", []]]];
+            _formations set ["jtf_" + _id, createHashMapFromArray [
+                ["side", "west"], ["location", "west_depot"], ["personnel", _personnel], ["activeOrder", ""]
+            ]];
+        } forEach _teamSpecs;
+        DCAC_campaign set ["jtfDeployments", _teams];
+    };
+    missionNamespace setVariable ["DCAC_jtfAvailable", _useJTF, true];
     private _layout = [_terrain, DCAC_campaign getOrDefault ["siteCatalog", false]] call DCAC_fnc_terrainLayout;
     if !("routes" in DCAC_campaign) then {DCAC_campaign set ["routes", _layout get "routes"]};
     private _points = _layout get "points";

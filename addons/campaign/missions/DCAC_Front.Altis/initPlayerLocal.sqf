@@ -11,12 +11,15 @@ DCAC_installCommandActions = {
             [_action, missionNamespace getVariable ["DCAC_clientLease", 0], _destination]
                 remoteExecCall ["DCAC_fnc_requestCommand", 2];
             if (_action == "status") then {openMap true};
-        }, [_action, _destination], 1.5, false, true, "", "_this == _target"];
+        }, [_action, _destination], 1.5, false, true, "",
+            ["_this == _target", "_this == _target && {missionNamespace getVariable ['DCAC_jtfAvailable', false]}"] select (_action == "deploy")];
     } forEach [
         ["Open command map", "status", ""],
         ["Claim BLUFOR command", "claim", ""],
         ["Order reserve to Gravia", "move", "town"],
         ["Order reserve to West depot", "move", "west_depot"],
+        ["Deploy Bradley team to Gravia", "deploy", "bradley"],
+        ["Deploy Marine AAV team to Gravia", "deploy", "aav"],
         ["Return command to AI", "release", ""]
     ];
 };

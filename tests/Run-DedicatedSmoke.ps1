@@ -13,6 +13,8 @@ param(
     [switch]$CommandPrototype,
     [switch]$GraviaEngagement,
     [switch]$CampaignSlots,
+    [switch]$JTFDeployment,
+    [string[]]$JTFMods = @(),
     [string]$RunRoot = [IO.Path]::GetTempPath()
 )
 $ErrorActionPreference = 'Stop'
@@ -38,8 +40,15 @@ if ($DistrictSlot) {
     $TheaterPreset = 1
 }
 if ($Terrain -eq 'Stratis' -and !$TerrainSlots -and !$TerrainSurvey) { throw 'Use -TerrainSlots or -TerrainSurvey for the Stratis fixture.' }
+$launchMods = @($mod)
+if ($JTFDeployment) {
+    if ($Terrain -ne 'Altis' -or !$JTFMods.Count -or $TerrainSurvey -or $TerrainSlots -or $DistrictSlot -or $CampaignSlots -or $GraviaEngagement) {
+        throw 'Use the Altis JTF fixture by itself and supply all JTF dependency paths with -JTFMods.'
+    }
+    $launchMods += @($JTFMods | ForEach-Object { (Resolve-Path -LiteralPath $_).Path })
+}
 $template = if ($Terrain -eq 'Altis') { 'DCAC_Front.Altis' } else { 'DCAC_Stratis.Stratis' }
-$commandMode = if ($DistrictSlot) { 2 } elseif ($CampaignSlots -or $TerrainSlots -or $TerrainSurvey) { 0 } elseif ($GraviaEngagement) { 3 } elseif ($CommandPrototype) { 2 } else { 1 }
+$commandMode = if ($DistrictSlot -or $JTFDeployment) { 2 } elseif ($CampaignSlots -or $TerrainSlots -or $TerrainSurvey) { 0 } elseif ($GraviaEngagement) { 3 } elseif ($CommandPrototype) { 2 } else { 1 }
 New-Item -ItemType Directory -Path $profile -Force | Out-Null
 function Invoke-SmokeStage([int]$Slot, [string]$Expected) {
     $previousReports = @(Get-ChildItem -LiteralPath $profile -Recurse -Filter '*.rpt' -File | ForEach-Object FullName)
@@ -51,13 +60,13 @@ class Missions {
     class Front {
         template = "$template";
         difficulty = "Regular";
-        class Params { DCAC_CommandMode = $commandMode; DCAC_CampaignSlot = $Slot; DCAC_SiteLayout = $([int]$TerrainSlots.IsPresent); DCAC_TheaterPreset = $TheaterPreset; DCAC_DistrictPlanner = $([int]($DistrictPlanner -or $DistrictSlot)); };
+        class Params { DCAC_CommandMode = $commandMode; DCAC_CampaignSlot = $Slot; DCAC_SiteLayout = $([int]$TerrainSlots.IsPresent); DCAC_TheaterPreset = $TheaterPreset; DCAC_DistrictPlanner = $([int]($DistrictPlanner -or $DistrictSlot)); DCAC_JTFDeployments = $([int]$JTFDeployment.IsPresent); };
     };
 };
 "@ | Set-Content -LiteralPath $config -Encoding ASCII
     # Quote each complete argument for Windows PowerShell's Start-Process.
     $serverArgs = @("-config=$config", "-profiles=$profile", '-name=DCACSmoke',
-        '-ip=127.0.0.1', "-port=$Port", "-mod=$mod", "-serverMod=$serverMods", '-autoInit')
+        '-ip=127.0.0.1', "-port=$Port", "-mod=$($launchMods -join ';')", "-serverMod=$serverMods", '-autoInit')
     $arguments = ($serverArgs | ForEach-Object { '"' + $_ + '"' }) -join ' '
     Write-Host "Smoke-test RPT directory: $profile"
     $process = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe -Parent) -ArgumentList $arguments -WindowStyle Hidden -PassThru
@@ -90,7 +99,11 @@ class Missions {
     }
 }
 
-if ($TerrainSurvey) {
+if ($JTFDeployment) {
+    Invoke-SmokeStage 1 '[DCAC JTF TEST] PASS: two deployments saved en route'
+    Invoke-SmokeStage 1 '[DCAC JTF TEST] PASS: pending orders arrived once with their teams'
+    Invoke-SmokeStage 1 '[DCAC JTF TEST] PASS: delivered teams and inventory restored once'
+} elseif ($TerrainSurvey) {
     Invoke-SmokeStage 0 "[DCAC SURVEY TEST] PASS: terrain=$Terrain slot= source=scan"
     Invoke-SmokeStage 2 "[DCAC SURVEY TEST] PASS: terrain=$Terrain slot=$($Terrain.ToLowerInvariant())_bravo source=cache"
     Invoke-SmokeStage 0 "[DCAC SURVEY TEST] PASS: terrain=$Terrain slot= source=scan"

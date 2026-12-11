@@ -112,6 +112,8 @@ if (_mode != 0) then {
         {(_reports getOrDefault ["east", false]) isEqualType []};
 };
 if (!_valid) exitWith {false};
+if ("jtfDeployments" in _state &&
+    {!(_mode == 2 && {_terrain == "Altis"} && {[_state] call DCAC_fnc_validateJTF})}) exitWith {false};
 if !("engagement" in _state) exitWith {true};
 private _engagement = _state get "engagement";
 if !(_mode == 3 && {_engagement isEqualType createHashMap} &&
