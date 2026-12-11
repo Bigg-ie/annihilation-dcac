@@ -44,6 +44,7 @@ class CfgPatches {
             "DCAC_JTF_Marines_Observer",
             "DCAC_JTF_Army_Abrams",
             "DCAC_JTF_Army_Bradley",
+            "DCAC_JTF_Army_Bradley_Arid",
             "DCAC_JTF_Army_StrykerICV",
             "DCAC_JTF_Marines_LAV25",
             "DCAC_JTF_Marines_AAV"
@@ -276,6 +277,7 @@ class CfgVehicles {
 
     class rhsusf_m1a2sep2wd_usarmy;
     class RHS_M2A3_BUSKI_wd;
+    class RHS_M2A3_BUSKI;
     class rhsusf_stryker_m1126_m2_wd;
     class UK3CB_CW_US_B_LATE_LAV25;
     class UK3CB_AAF_B_AAV;
@@ -289,6 +291,14 @@ class CfgVehicles {
     };
 
     class DCAC_JTF_Army_Bradley: RHS_M2A3_BUSKI_wd {
+        scope = 2;
+        scopeCurator = 2;
+        faction = "DCAC_JTF_Army";
+        crew = "rhsusf_army_ocp_crewman";
+        typicalCargo[] = {"DCAC_JTF_Army_Rifleman"};
+    };
+
+    class DCAC_JTF_Army_Bradley_Arid: RHS_M2A3_BUSKI {
         scope = 2;
         scopeCurator = 2;
         faction = "DCAC_JTF_Army";
@@ -377,6 +387,17 @@ class CfgGroups {
                     side = 1;
                     faction = "DCAC_JTF_Army";
                     JTF_MEMBER(Unit0,"DCAC_JTF_Army_Bradley","SERGEANT",0,0);
+                    JTF_MEMBER(Unit1,"DCAC_JTF_Army_Leader","CORPORAL",-3,-13);
+                    JTF_MEMBER(Unit2,"DCAC_JTF_Army_Grenadier","PRIVATE",0,-13);
+                    JTF_MEMBER(Unit3,"DCAC_JTF_Army_AutomaticRifleman","PRIVATE",3,-13);
+                    JTF_MEMBER(Unit4,"DCAC_JTF_Army_Rifleman","PRIVATE",-3,-17);
+                };
+
+                class DCAC_JTF_Army_BradleyTeam_Arid {
+                    name = "Army Bradley Infantry Team (Arid)";
+                    side = 1;
+                    faction = "DCAC_JTF_Army";
+                    JTF_MEMBER(Unit0,"DCAC_JTF_Army_Bradley_Arid","SERGEANT",0,0);
                     JTF_MEMBER(Unit1,"DCAC_JTF_Army_Leader","CORPORAL",-3,-13);
                     JTF_MEMBER(Unit2,"DCAC_JTF_Army_Grenadier","PRIVATE",0,-13);
                     JTF_MEMBER(Unit3,"DCAC_JTF_Army_AutomaticRifleman","PRIVATE",3,-13);
