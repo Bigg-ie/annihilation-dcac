@@ -19,6 +19,7 @@ DCAC_fnc_reviewSupport = compile preprocessFileLineNumbers "addons/campaign/func
 DCAC_fnc_supportReport = compile preprocessFileLineNumbers "addons/campaign/functions/fn_supportReport.sqf";
 DCAC_fnc_supportBelief = compile preprocessFileLineNumbers "addons/campaign/functions/fn_supportBelief.sqf";
 DCAC_fnc_tickFront = compile preprocessFileLineNumbers "addons/campaign/functions/fn_tickFront.sqf";
+DCAC_fnc_formationTrack = compile preprocessFileLineNumbers "addons/campaign/functions/fn_formationTrack.sqf";
 private _passed = call compile preprocessFileLineNumbers "optionals/dedicated_test/fn_checkCampaign.sqf";
 if (isNil "_passed" || {_passed isNotEqualTo true}) then {throw "Campaign suite did not complete"};
 diag_log "DCAC PASS: campaign state and clock";

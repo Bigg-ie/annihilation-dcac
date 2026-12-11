@@ -24,17 +24,22 @@ isNil {
     } else {
         (_checkpoint select 3) call DCAC_fnc_copyCampaignData
     };
+    private _jtfMode = ["DCAC_JTFDeployments", 0] call BIS_fnc_getParamValue;
     private _useJTF = "jtfDeployments" in DCAC_campaign ||
-        {_status == "new" && {_isAltis} && {_mode == 2} &&
-            {(["DCAC_JTFDeployments", 0] call BIS_fnc_getParamValue) == 1}};
-    private _teamSpecs = call DCAC_fnc_jtfTeams;
+        {_status == "new" && {_isAltis} && {_mode == 2} && {_jtfMode in [1, 2]}};
+    if (_useJTF && {_status == "new"}) then {
+        private _climate = ["DCAC_JTFClimate", 0] call BIS_fnc_getParamValue;
+        DCAC_campaign set ["jtfClimate", ["arid", "temperate"] param [_climate, "arid"]];
+        DCAC_campaign set ["jtfRosterVersion", 2];
+    };
+    private _teamSpecs = [DCAC_campaign] call DCAC_fnc_jtfTeams;
     if (_useJTF && {_teamSpecs findIf {
         _x params ["", "", "_faction", "_team", "_hull"];
         !(isClass (configFile >> "CfgGroups" >> "West" >> _faction >> "Mechanized" >> _team) &&
             {isClass (configFile >> "CfgVehicles" >> _hull)})
     } >= 0}) exitWith {
         DCAC_campaign = nil;
-        diag_log "[DCAC SAVE] startup blocked: JTF reserve requires the JTF formations roster";
+        diag_log "[DCAC SAVE] startup blocked: JTF reserve requires the matching JTF formations roster for the selected vehicle climate";
     };
     if (_useJTF && {_status == "new"}) then {
         private _teams = createHashMap;
@@ -47,6 +52,7 @@ isNil {
             ]];
         } forEach _teamSpecs;
         DCAC_campaign set ["jtfDeployments", _teams];
+        if (_jtfMode == 2) then {DCAC_campaign set ["jtfLive", true]};
     };
     missionNamespace setVariable ["DCAC_jtfAvailable", _useJTF, true];
     private _layout = [_terrain, DCAC_campaign getOrDefault ["siteCatalog", false]] call DCAC_fnc_terrainLayout;
@@ -149,13 +155,17 @@ isNil {
             call DCAC_fnc_sampleCampaign;
         {
             private _order = (DCAC_campaign get "orders") get _x;
-            private _marker = DCAC_reserveMarkers getOrDefault [_order get "formation", ""];
-            private _destination = (DCAC_campaign get "locations") get (_order get "destination");
-            if (_marker != "") then {_marker setMarkerPos (_destination get "position")};
             diag_log format ["[DCAC] %1 completed at campaign second %2", _x, _order get "arrival"];
         } forEach _arrivals;
+        {
+            private _formation = (DCAC_campaign get "formations") get _x;
+            private _position = ([DCAC_campaign, _formation] call DCAC_fnc_formationTrack) select 0;
+            private _alpha = [1, 0] select (_position isEqualTo []);
+            if (markerAlpha _y != _alpha) then {_y setMarkerAlpha _alpha};
+            if (_position isNotEqualTo [] && {(markerPos _y) distance2D _position > 0.5}) then {_y setMarkerPos _position};
+        } forEach DCAC_reserveMarkers;
         if (DCAC_campaign get "commandEnabled") then {
-            private _view = [DCAC_campaign] call DCAC_fnc_commandSnapshot;
+            private _view = [DCAC_campaign, DCAC_engagementRuntime] call DCAC_fnc_commandSnapshot;
             private _owners = [];
             {
                 private _owner = owner _x;

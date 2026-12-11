@@ -20,22 +20,30 @@ private _require = {
 private _orders = _state get "orders";
 private _west = (_state get "formations") get "west_reserve";
 private _before = [_state] call DCAC_fnc_commandSnapshot;
-[(_before select 1) isEqualTo [14200, 16200] && {(_before select 2) == "west_player_1"},
-    "map shows pending order at origin"] call _require;
+[(_before select 1) isEqualTo [["west_reserve", "", "BLUFOR reserve | Gravia in 30 s"]],
+    "map shows friendly ETA without plotting the off-map formation or exposing enemy movement"] call _require;
 [("west_player_1" in _orders) && {!("west_player_2" in _orders)}, "one assignment"] call _require;
 [_state, 4, "release", 1, ""] call DCAC_fnc_commandOrder;
 [_state, 30] call DCAC_fnc_tickFront;
 [(_state get "commander") == -1 && {(_west get "activeOrder") == "west_player_1"} &&
     {((_orders get "west_player_1") get "arrival") == 45}, "handback preserves the order and deadline"] call _require;
+private _halfway = [_state] call DCAC_fnc_commandSnapshot;
+[(_halfway select 1) isEqualTo [["west_reserve", "", "BLUFOR reserve | Gravia in 15 s"]] &&
+    {(_before select 1) isEqualTo [["west_reserve", "", "BLUFOR reserve | Gravia in 30 s"]]},
+    "countdown tracks the campaign clock and older views stay stable"] call _require;
 [([_state, 45] call DCAC_fnc_tickFront) isEqualTo ["west_player_1"], "player order completes once"] call _require;
 private _after = [_state] call DCAC_fnc_commandSnapshot;
-[(_after select 1) isEqualTo [14480, 17660] && {(_after select 2) == ""} &&
-    {(_after select 4) isEqualTo [45, "east", 32]} &&
-    {(_before select 4) isEqualTo [0, "east", 12]}, "map gains arrival and current friendly intelligence"] call _require;
+[(_after select 1) isEqualTo [["west_reserve", "", "BLUFOR reserve | At Gravia"]] &&
+    {(_after select 3) isEqualTo [45, "east", 32]} &&
+    {(_before select 3) isEqualTo [0, "east", 12]}, "map gains arrival and current friendly intelligence"] call _require;
 [([_state, 45] call DCAC_fnc_tickFront) isEqualTo [], "arrival is not replayed"] call _require;
 private _depot = (_state get "locations") get "west_depot";
 _depot set ["supply", 0];
 [_state, 60] call DCAC_fnc_tickFront;
 [(_west get "activeOrder") == "west_withdraw_60", "AI resumes decisions"] call _require;
+private _aiTrack = ([_state, _west] call DCAC_fnc_formationTrack);
+[_aiTrack isEqualTo [[], "West depot in 30 s"],
+    "AI-issued orders use the same tracking path"] call _require;
+diag_log "[DCAC TRACKING TEST] PASS: off-map player and AI orders show countdowns without map positions";
 diag_log "[DCAC TEST] PASS: command authority, stale requests, handback and AI resumption";
 true

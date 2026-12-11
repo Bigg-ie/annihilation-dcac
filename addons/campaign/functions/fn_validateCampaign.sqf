@@ -93,9 +93,22 @@ if ("districtOffices" in _state || {"districtPlans" in _state}) then {
     };
 };
 if (!_valid) exitWith {false};
+private _jtf = _state getOrDefault ["jtfDeployments", createHashMap];
+private _live = _state getOrDefault ["jtfLive", false];
+if !(_live isEqualType false && {_jtf isEqualType createHashMap} && {!_live || {count _jtf > 0}}) exitWith {false};
 {
     if !(_y isEqualType createHashMap) exitWith {_valid = false};
     private _status = _y getOrDefault ["status",""];
+    if (_status == "driving") then {
+        private _id = _y getOrDefault ["formation", ""];
+        if !(_id isEqualType "") exitWith {_valid = false};
+        private _team = _jtf getOrDefault [_id select [4], createHashMap];
+        if !(_live && {_id select [0, 4] == "jtf_"} && {_id in _formations} && {!(_id in _assigned)} &&
+            {_team isEqualType createHashMap} && {(_team getOrDefault ["order", ""]) == _x} &&
+            {((_formations get _id) getOrDefault ["activeOrder", ""]) == _x}) then {_valid = false};
+        _assigned pushBack _id;
+    };
+    if (!_valid) exitWith {};
     if ((_status == "reserved" && {!(_x in _reserved)}) ||
         {_status == "pending" && {!(_x in _queue)}}) exitWith {_valid = false};
 } forEach _orders;

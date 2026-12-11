@@ -27,7 +27,8 @@ if (_action == "deploy") exitWith {
     if ((_team get "stock") == 0) exitWith {"That team has already been assigned"};
     private _formation = "jtf_" + _destination;
     private _order = "deploy_" + _destination;
-    if !([_state, _order, _formation, "town", (_state get "clock") + 30] call DCAC_fnc_scheduleMove)
+    private _live = _state getOrDefault ["jtfLive", false];
+    if !([_state, _order, _formation, "town", (_state get "clock") + 30, _live] call DCAC_fnc_scheduleMove)
         exitWith {"JTF deployment unavailable"};
     _team set ["stock", 0];
     _team set ["order", _order];

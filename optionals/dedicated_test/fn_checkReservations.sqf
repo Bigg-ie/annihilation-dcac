@@ -42,6 +42,11 @@ private _new = _orders get _second;
     {(_depot get "supply") == 80} && {!(_second in _claims)} && {(_claims get "other_service") == 5} &&
     {count ((_state get "pendingMoves") select {_x == _second}) == 1} &&
     {!(_first in (_state get "pendingMoves"))}, "single debit and arrival"] call _check;
+private _dispatchTrack = [_state, _formation] call DCAC_fnc_formationTrack;
+[_state,45] call DCAC_fnc_tickFront;
+private _travelTrack = [_state, _formation] call DCAC_fnc_formationTrack;
+[_dispatchTrack isEqualTo [[], "Athira in 30 s"] && {_travelTrack isEqualTo [[], "Athira in 15 s"]},
+    "tracking starts at dispatch time after reservation"] call _check;
 [_state,60] call DCAC_fnc_tickFront;
 [(_new get "status") == "completed" && {(_formation get "location") == "athira"}, "replacement arrived once"] call _check;
 
