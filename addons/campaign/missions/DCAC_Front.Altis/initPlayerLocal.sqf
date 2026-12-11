@@ -28,9 +28,15 @@ addMissionEventHandler ["EntityRespawned", {
     params ["_unit"];
     if (_unit == player) then {[_unit] call DCAC_installCommandActions};
 }];
+DCAC_setNativeFriendlySuppressed = {
+    params ["_suppressed"];
+    if (_suppressed isEqualTo (missionNamespace getVariable ["DCAC_nativeFriendlySuppressed", false])) exitWith {};
+    disableMapIndicators [_suppressed, false, false, false];
+    DCAC_nativeFriendlySuppressed = _suppressed;
+};
 addMissionEventHandler ["Map", {
     params ["_opened"];
-    if (!_opened) exitWith {};
+    if (!_opened) exitWith {[false] call DCAC_setNativeFriendlySuppressed};
     [] spawn {
         private _deadline = diag_tickTime + 2;
         waitUntil {uiSleep 0.05; !isNull findDisplay 12 || {diag_tickTime >= _deadline}};
@@ -39,8 +45,14 @@ addMissionEventHandler ["Map", {
         _map setVariable ["DCAC_drawInstalled", true];
         _map ctrlAddEventHandler ["Draw", {
             params ["_map"];
-            if (isNil "DCAC_mapView" || {side group player != west}) exitWith {};
+            if (isNil "DCAC_mapView" || {side group player != west}) exitWith {
+                [false] call DCAC_setNativeFriendlySuppressed;
+            };
             DCAC_mapView params ["_tracks", "_town", "_townLabel"];
+            // Engine spotting supplies a second glyph for identified friendly vehicles.
+            // Use the live command glyphs as the friendly layer while tracks are present.
+            private _hasLiveTracks = (_tracks findIf {(_x select 1) != ""}) >= 0;
+            [_hasLiveTracks] call DCAC_setNativeFriendlySuppressed;
             private _occupied = [];
             private _triangle = getText (configFile >> "CfgMarkers" >> "mil_triangle" >> "icon");
             private _friendlyColor = [0.35, 0.65, 1, 1];
