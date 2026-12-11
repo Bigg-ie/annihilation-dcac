@@ -23,6 +23,7 @@ class CfgFunctions {
             class checkDistrictSlot {};
             class checkTerrainSlot {};
             class checkJTFDeployment {};
+            class checkJTFDriving {};
             class checkSurvey {};
         };
     };

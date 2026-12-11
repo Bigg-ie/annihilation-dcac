@@ -14,6 +14,7 @@ param(
     [switch]$GraviaEngagement,
     [switch]$CampaignSlots,
     [switch]$JTFDeployment,
+    [switch]$JTFDriving,
     [string[]]$JTFMods = @(),
     [string]$RunRoot = [IO.Path]::GetTempPath()
 )
@@ -41,6 +42,7 @@ if ($DistrictSlot) {
 }
 if ($Terrain -eq 'Stratis' -and !$TerrainSlots -and !$TerrainSurvey) { throw 'Use -TerrainSlots or -TerrainSurvey for the Stratis fixture.' }
 $launchMods = @($mod)
+if ($JTFDriving) { $JTFDeployment = $true }
 if ($JTFDeployment) {
     if ($Terrain -ne 'Altis' -or !$JTFMods.Count -or $TerrainSurvey -or $TerrainSlots -or $DistrictSlot -or $CampaignSlots -or $GraviaEngagement) {
         throw 'Use the Altis JTF fixture by itself and supply all JTF dependency paths with -JTFMods.'
@@ -60,7 +62,7 @@ class Missions {
     class Front {
         template = "$template";
         difficulty = "Regular";
-        class Params { DCAC_CommandMode = $commandMode; DCAC_CampaignSlot = $Slot; DCAC_SiteLayout = $([int]$TerrainSlots.IsPresent); DCAC_TheaterPreset = $TheaterPreset; DCAC_DistrictPlanner = $([int]($DistrictPlanner -or $DistrictSlot)); DCAC_JTFDeployments = $([int]$JTFDeployment.IsPresent); };
+        class Params { DCAC_CommandMode = $commandMode; DCAC_CampaignSlot = $Slot; DCAC_SiteLayout = $([int]$TerrainSlots.IsPresent); DCAC_TheaterPreset = $TheaterPreset; DCAC_DistrictPlanner = $([int]($DistrictPlanner -or $DistrictSlot)); DCAC_JTFDeployments = $([int]$JTFDeployment.IsPresent + [int]$JTFDriving.IsPresent); };
     };
 };
 "@ | Set-Content -LiteralPath $config -Encoding ASCII
@@ -99,7 +101,10 @@ class Missions {
     }
 }
 
-if ($JTFDeployment) {
+if ($JTFDriving) {
+    Invoke-SmokeStage 1 '[DCAC JTF LIVE TEST] PASS: AI drove and both orders saved mid-route'
+    Invoke-SmokeStage 1 '[DCAC JTF LIVE TEST] PASS: route restored and arrival required a crewed vehicle'
+} elseif ($JTFDeployment) {
     Invoke-SmokeStage 1 '[DCAC JTF TEST] PASS: two deployments saved en route'
     Invoke-SmokeStage 1 '[DCAC JTF TEST] PASS: pending orders arrived once with their teams'
     Invoke-SmokeStage 1 '[DCAC JTF TEST] PASS: delivered teams and inventory restored once'

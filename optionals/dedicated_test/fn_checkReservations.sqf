@@ -45,7 +45,7 @@ private _new = _orders get _second;
 private _dispatchTrack = [_state, _formation] call DCAC_fnc_formationTrack;
 [_state,45] call DCAC_fnc_tickFront;
 private _travelTrack = [_state, _formation] call DCAC_fnc_formationTrack;
-[(_dispatchTrack select 0) isEqualTo (_depot get "position") && {(_travelTrack select 0) isEqualTo [14075, 17450]},
+[_dispatchTrack isEqualTo [[], "Athira in 30 s"] && {_travelTrack isEqualTo [[], "Athira in 15 s"]},
     "tracking starts at dispatch time after reservation"] call _check;
 [_state,60] call DCAC_fnc_tickFront;
 [(_new get "status") == "completed" && {(_formation get "location") == "athira"}, "replacement arrived once"] call _check;

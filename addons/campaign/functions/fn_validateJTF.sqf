@@ -28,9 +28,14 @@ private _invalid = _specs apply { call {
         exitWith {true};
     private _status = _order getOrDefault ["status", ""];
     if (_status == "pending") exitWith {
-        _active isNotEqualTo _orderId || {_location != "west_depot"} || {_snapshot isNotEqualTo []}
+        (_state getOrDefault ["jtfLive", false]) || {_active isNotEqualTo _orderId} || {_location != "west_depot"} || {_snapshot isNotEqualTo []}
     };
-    if (_status != "completed" || {_active isNotEqualTo ""} || {_location != "town"}) exitWith {true};
+    private _live = _order getOrDefault ["live", false];
+    if !(_live isEqualType false && {_live isEqualTo (_state getOrDefault ["jtfLive", false])}) exitWith {true};
+    if (_status == "driving" && {!_live || {_active isNotEqualTo _orderId} || {_location != "west_depot"} || {"arrival" in _order}}) exitWith {true};
+    if (_status == "completed" && {_active isNotEqualTo "" || {_location != "town"}}) exitWith {true};
+    if (_status == "failed" && {!_live || {_active isNotEqualTo ""} || {_location != "west_depot"} || {_snapshot isNotEqualTo [[], []]}}) exitWith {true};
+    if !(_status in ["completed", "driving", "failed"]) exitWith {true};
     if (_snapshot isEqualTo []) exitWith {false};
     if !(_snapshot isEqualTypeParams [[], []]) exitWith {true};
     _snapshot params ["_hulls", "_members"];

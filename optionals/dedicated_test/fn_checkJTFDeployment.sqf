@@ -31,8 +31,8 @@ isNil {
         [_state, _runtime] call DCAC_fnc_updateJTF;
         private _tracks = ([_state, _runtime] call DCAC_fnc_commandSnapshot) select 1;
         private _jtfTracks = _tracks select {(_x select 0) in ["jtf_aav", "jtf_bradley"]};
-        [count _jtfTracks == 2 && {(_jtfTracks select 0) select 1 isEqualTo [14340, 16930]} &&
-            {(_jtfTracks select 1) select 1 isEqualTo [14340, 16930]}, "two independent estimated formation tracks"] call _check;
+        [count _jtfTracks == 2 && {(_jtfTracks findIf {(_x select 1) isNotEqualTo [] ||
+            {(_x select 2) find "Gravia in 15 s" < 0}}) < 0}, "two off-map team countdowns without world positions"] call _check;
         [count (_runtime get "jtfGroups") == 0, "premature deployment"] call _check;
         [[_state, _session] call DCAC_fnc_saveCampaignSlot, "in-transit save failed"] call _check;
         diag_log "[DCAC JTF TEST] PASS: two deployments saved en route";

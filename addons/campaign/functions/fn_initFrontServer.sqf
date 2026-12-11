@@ -24,9 +24,9 @@ isNil {
     } else {
         (_checkpoint select 3) call DCAC_fnc_copyCampaignData
     };
+    private _jtfMode = ["DCAC_JTFDeployments", 0] call BIS_fnc_getParamValue;
     private _useJTF = "jtfDeployments" in DCAC_campaign ||
-        {_status == "new" && {_isAltis} && {_mode == 2} &&
-            {(["DCAC_JTFDeployments", 0] call BIS_fnc_getParamValue) == 1}};
+        {_status == "new" && {_isAltis} && {_mode == 2} && {_jtfMode in [1, 2]}};
     private _teamSpecs = call DCAC_fnc_jtfTeams;
     if (_useJTF && {_teamSpecs findIf {
         _x params ["", "", "_faction", "_team", "_hull"];
@@ -47,6 +47,7 @@ isNil {
             ]];
         } forEach _teamSpecs;
         DCAC_campaign set ["jtfDeployments", _teams];
+        if (_jtfMode == 2) then {DCAC_campaign set ["jtfLive", true]};
     };
     missionNamespace setVariable ["DCAC_jtfAvailable", _useJTF, true];
     private _layout = [_terrain, DCAC_campaign getOrDefault ["siteCatalog", false]] call DCAC_fnc_terrainLayout;
@@ -154,7 +155,9 @@ isNil {
         {
             private _formation = (DCAC_campaign get "formations") get _x;
             private _position = ([DCAC_campaign, _formation] call DCAC_fnc_formationTrack) select 0;
-            if ((markerPos _y) distance2D _position > 0.5) then {_y setMarkerPos _position};
+            private _alpha = [1, 0] select (_position isEqualTo []);
+            if (markerAlpha _y != _alpha) then {_y setMarkerAlpha _alpha};
+            if (_position isNotEqualTo [] && {(markerPos _y) distance2D _position > 0.5}) then {_y setMarkerPos _position};
         } forEach DCAC_reserveMarkers;
         if (DCAC_campaign get "commandEnabled") then {
             private _view = [DCAC_campaign, DCAC_engagementRuntime] call DCAC_fnc_commandSnapshot;

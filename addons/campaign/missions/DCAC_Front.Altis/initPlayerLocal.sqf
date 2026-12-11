@@ -43,11 +43,26 @@ addMissionEventHandler ["Map", {
             DCAC_mapView params ["_tracks", "_town", "_townLabel"];
             private _occupied = [];
             private _triangle = getText (configFile >> "CfgMarkers" >> "mil_triangle" >> "icon");
+            private _textOnly = "#(argb,8,8,3)color(0,0,0,0)";
             private _dot = getText (configFile >> "CfgMarkers" >> "mil_dot" >> "icon");
             private _townScreen = _map ctrlMapWorldToScreen _town;
-            if (count _townScreen == 2) then {_occupied pushBack _townScreen};
+            if (count _townScreen == 2) then {
+                _occupied pushBack _townScreen;
+                private _row = 0;
+                {
+                    _x params ["", "_position", "_label"];
+                    if (_position isNotEqualTo []) then {continue};
+                    _row = _row + 1;
+                    private _anchor = +_townScreen;
+                    _anchor set [1, (_anchor select 1) + _row * 19 * pixelH];
+                    _occupied pushBack _anchor;
+                    _map drawIcon [_textOnly, [0.35, 0.65, 1, 1], _map ctrlMapScreenToWorld _anchor,
+                        4, 4, 0, _label, 1, 0.033, "RobotoCondensed", "left"];
+                } forEach _tracks;
+            };
             {
                 _x params ["", "_position", "_label"];
+                if (_position isEqualTo []) then {continue};
                 private _screen = _map ctrlMapWorldToScreen _position;
                 if (count _screen == 2) then {
                     // Keep nearby labels on separate rows without changing campaign positions.
