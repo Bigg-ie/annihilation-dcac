@@ -38,7 +38,10 @@ waitUntil {
 };
 [_missing isEqualTo [], format ["command map did not resolve the live vehicles: %1", _missing]] call _check;
 private _roster = [_state] call DCAC_fnc_jtfTeams;
-private _expectedBradley = (_roster select 0) select 4;
+private _expectedHulls = createHashMapFromArray (_roster apply {[_x select 0, _x select 4]});
+private _legacy = createHashMapFromArray [["jtfClimate", "arid"]];
+[(([_legacy] call DCAC_fnc_jtfTeams) select 1) select 4 == "DCAC_JTF_Marines_AAV",
+    "legacy arid slots must retain their original AAV class"] call _check;
 private _temperate = configFile >> "CfgVehicles" >> "DCAC_JTF_Army_Bradley";
 private _arid = configFile >> "CfgVehicles" >> "DCAC_JTF_Army_Bradley_Arid";
 [configName inheritsFrom _temperate == "RHS_M2A3_BUSKI_wd" &&
@@ -49,11 +52,9 @@ private _arid = configFile >> "CfgVehicles" >> "DCAC_JTF_Army_Bradley_Arid";
     private _order = _orders get ("deploy_" + _x);
     (_groups get _x) params ["_group", "_hulls", "_destination"];
     private _vehicle = _hulls select 0;
-    if (_x == "bradley") then {
-        [typeOf _vehicle == _expectedBradley && {getText (configOf _vehicle >> "icon") != ""},
-            "wrong Bradley climate class or missing map icon"] call _check;
-        diag_log format ["[DCAC JTF LIVE TEST] Bradley climate=%1 class=%2", _state get "jtfClimate", typeOf _vehicle];
-    };
+    [typeOf _vehicle == (_expectedHulls get _x) && {getText (configOf _vehicle >> "icon") != ""},
+        "wrong team climate class or missing map icon"] call _check;
+    diag_log format ["[DCAC JTF LIVE TEST] %1 climate=%2 class=%3", _x, _state get "jtfClimate", typeOf _vehicle];
     [waypointType [_group, currentWaypoint _group] == "MOVE" && {!isNull driver _vehicle},
         "vehicle lacked a driver or MOVE waypoint"] call _check;
     [(_order get "status") == "driving" && {!(_x in (_state get "pendingMoves"))} &&

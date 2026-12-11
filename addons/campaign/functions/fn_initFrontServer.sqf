@@ -30,6 +30,7 @@ isNil {
     if (_useJTF && {_status == "new"}) then {
         private _climate = ["DCAC_JTFClimate", 0] call BIS_fnc_getParamValue;
         DCAC_campaign set ["jtfClimate", ["arid", "temperate"] param [_climate, "arid"]];
+        DCAC_campaign set ["jtfRosterVersion", 2];
     };
     private _teamSpecs = [DCAC_campaign] call DCAC_fnc_jtfTeams;
     if (_useJTF && {_teamSpecs findIf {
