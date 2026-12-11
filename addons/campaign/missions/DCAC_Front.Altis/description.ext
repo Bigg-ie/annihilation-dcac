@@ -35,6 +35,12 @@ class Params {
         texts[] = {"Clock regression (one reserve)", "Two War Masters", "BLUFOR command prototype", "Gravia engagement"};
         default = 1;
     };
+    class DCAC_JTFDeployments {
+        title = "BLUFOR prototype reserve roster";
+        values[] = {0, 1};
+        texts[] = {"Vanilla fixture", "U.S. JTF Bradley and AAV teams (requires JTF roster and BLUFOR command mode)"};
+        default = 0;
+    };
 };
 
 class CfgRemoteExec {

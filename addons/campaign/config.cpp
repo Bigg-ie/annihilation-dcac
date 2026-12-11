@@ -33,6 +33,11 @@ class CfgFunctions {
             class supportBelief {};
             class tickFront {};
             class commandOrder {};
+            class jtfTeams {};
+            class materializeJTF {};
+            class snapshotJTF {};
+            class updateJTF {};
+            class validateJTF {};
             class commandSnapshot {};
             class requestCommand {};
             class showCommand {};

@@ -6,6 +6,7 @@ if (!isDedicated) exitWith {};
         private _deadline = diag_tickTime + 90;
         waitUntil {uiSleep 0.25; !isNil "DCAC_campaign" || {diag_tickTime >= _deadline}};
         if (isNil "DCAC_campaign") then {throw "campaign initialization timed out"};
+        if ("jtfDeployments" in DCAC_campaign) exitWith {call DCAC_Test_fnc_checkJTFDeployment};
         if (isClass (configFile >> "CfgPatches" >> "DCAC_TerrainSurvey")) exitWith {
             call DCAC_Test_fnc_checkSurvey;
         };

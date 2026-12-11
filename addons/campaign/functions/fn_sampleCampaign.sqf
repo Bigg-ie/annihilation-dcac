@@ -9,12 +9,14 @@ if (_occupied && {_wasOccupied} && {_elapsed > 0}) then {
 if (_state get "engagementEnabled") then {
     [_state, _runtime, _observers, _occupied] call DCAC_fnc_updateEngagement;
 };
+[_state, _runtime] call DCAC_fnc_updateJTF;
 if ((_session get "slot") == "") exitWith {_arrivals};
 if (_occupied || {_wasOccupied}) then {_session set ["dirty", true]};
 private _engagement = _state getOrDefault ["engagement", createHashMap];
 if (_session get "dirty" && {(_engagement getOrDefault ["mode", ""]) != "live"} &&
     {_now >= (_session get "retryAt")} &&
     {!_occupied || {(_state get "clock") >= (_session get "checkpointAt")}}) then {
+    [_state, _runtime, true] call DCAC_fnc_updateJTF;
     if ([_state, _session] call DCAC_fnc_saveCampaignSlot) then {
         _session set ["checkpointAt", (_state get "clock") + 60];
     } else {
