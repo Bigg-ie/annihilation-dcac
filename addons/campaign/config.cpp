@@ -38,6 +38,7 @@ class CfgFunctions {
             class snapshotJTF {};
             class updateJTF {};
             class validateJTF {};
+            class formationTrack {};
             class commandSnapshot {};
             class requestCommand {};
             class showCommand {};

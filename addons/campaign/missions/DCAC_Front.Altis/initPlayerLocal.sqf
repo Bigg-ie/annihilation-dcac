@@ -40,28 +40,31 @@ addMissionEventHandler ["Map", {
         _map ctrlAddEventHandler ["Draw", {
             params ["_map"];
             if (isNil "DCAC_mapView" || {side group player != west}) exitWith {};
-            DCAC_mapView params ["_reserve", "_reserveLabel", "_town", "_townLabel"];
-            private _reserveScreen = _map ctrlMapWorldToScreen _reserve;
+            DCAC_mapView params ["_tracks", "_town", "_townLabel"];
+            private _occupied = [];
+            private _triangle = getText (configFile >> "CfgMarkers" >> "mil_triangle" >> "icon");
+            private _dot = getText (configFile >> "CfgMarkers" >> "mil_dot" >> "icon");
             private _townScreen = _map ctrlMapWorldToScreen _town;
-            private _reserveAlign = "left";
-            private _townAlign = "right";
-            if (count _reserveScreen == 2 && {count _townScreen == 2} &&
-                {(_reserveScreen select 0) > (_townScreen select 0)}) then {
-                _reserveAlign = "right";
-                _townAlign = "left";
-            };
-            if (count _reserveScreen == 2 && {count _townScreen == 2}
-                && {abs ((_reserveScreen select 0) - (_townScreen select 0)) < 26 * pixelW}
-                && {abs ((_reserveScreen select 1) - (_townScreen select 1)) < 22 * pixelH}) then {
-                _reserveScreen set [1, (_reserveScreen select 1) - 12 * pixelH];
-                _townScreen set [1, (_townScreen select 1) + 12 * pixelH];
-                _reserve = _map ctrlMapScreenToWorld _reserveScreen;
-                _town = _map ctrlMapScreenToWorld _townScreen;
-            };
-            _map drawIcon [getText (configFile >> "CfgMarkers" >> "mil_triangle" >> "icon"),
-                [0.35, 0.65, 1, 1], _reserve, 22, 22, 0, _reserveLabel, 1, 0.033, "RobotoCondensed", _reserveAlign];
-            _map drawIcon [getText (configFile >> "CfgMarkers" >> "mil_dot" >> "icon"),
-                [1, 0.85, 0.35, 1], _town, 22, 22, 0, _townLabel, 1, 0.033, "RobotoCondensed", _townAlign];
+            if (count _townScreen == 2) then {_occupied pushBack _townScreen};
+            {
+                _x params ["", "_position", "_label"];
+                private _screen = _map ctrlMapWorldToScreen _position;
+                if (count _screen == 2) then {
+                    // Keep nearby labels on separate rows without changing campaign positions.
+                    while {(_occupied findIf {
+                        abs ((_x select 0) - (_screen select 0)) < 240 * pixelW &&
+                        {abs ((_x select 1) - (_screen select 1)) < 18 * pixelH}
+                    }) >= 0} do {
+                        _screen set [1, (_screen select 1) + 19 * pixelH];
+                    };
+                    _occupied pushBack _screen;
+                    _position = _map ctrlMapScreenToWorld _screen;
+                };
+                _map drawIcon [_triangle, [0.35, 0.65, 1, 1], _position, 22, 22, 0, _label, 1, 0.033,
+                    "RobotoCondensed", "right"];
+            } forEach _tracks;
+            _map drawIcon [_dot, [1, 0.85, 0.35, 1], _town, 22, 22, 0, _townLabel, 1, 0.033,
+                "RobotoCondensed", "left"];
         }];
     };
 }];

@@ -149,13 +149,15 @@ isNil {
             call DCAC_fnc_sampleCampaign;
         {
             private _order = (DCAC_campaign get "orders") get _x;
-            private _marker = DCAC_reserveMarkers getOrDefault [_order get "formation", ""];
-            private _destination = (DCAC_campaign get "locations") get (_order get "destination");
-            if (_marker != "") then {_marker setMarkerPos (_destination get "position")};
             diag_log format ["[DCAC] %1 completed at campaign second %2", _x, _order get "arrival"];
         } forEach _arrivals;
+        {
+            private _formation = (DCAC_campaign get "formations") get _x;
+            private _position = ([DCAC_campaign, _formation] call DCAC_fnc_formationTrack) select 0;
+            if ((markerPos _y) distance2D _position > 0.5) then {_y setMarkerPos _position};
+        } forEach DCAC_reserveMarkers;
         if (DCAC_campaign get "commandEnabled") then {
-            private _view = [DCAC_campaign] call DCAC_fnc_commandSnapshot;
+            private _view = [DCAC_campaign, DCAC_engagementRuntime] call DCAC_fnc_commandSnapshot;
             private _owners = [];
             {
                 private _owner = owner _x;
